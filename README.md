@@ -288,7 +288,7 @@ FlagGuard includes a self-contained agent skill:
 
 It gives a compatible coding agent the release-safety workflow, verified Flagsmith commands, verdict rules, approval requirements, and verification practices.
 
-The goal: make the safety procedure reusable—not trapped in one terminal session.
+The goal: make the safety procedure reusable—not trapped in one terminal session. Validated in an Antigravity coding-agent session against `FlagGuard Demo` (not separately tested in third-party skill runners).
 
 ---
 
@@ -305,7 +305,7 @@ Flagsmith CLI supports filtered output. FlagGuard measured the difference on the
 
 These are **character-based token estimates** (`ceil(characters / 4)`), not actual hosted-model billing tokens. The deterministic CLI workflow does not call a hosted LLM, so actual provider token usage is not claimed.
 
-Details: [filtered vs. unfiltered](examples/filtered_vs_unfiltered.md) · [measurement JSON](examples/token_measurement.json)
+Details: [filtered vs. unfiltered](examples/filtered_vs_unfiltered.md) · [measurement JSON](examples/token_measurement.json) · [3-trial benchmark](examples/benchmark_results.json) (reduces user commands from 5 to 1; median 14.659s vs. 5.833s for a zero-think-time 5-command script)
 
 ---
 
@@ -331,7 +331,7 @@ Run the offline test suite:
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-**Last recorded result: 39 tests passed.** Unit tests use mocked Flagsmith responses; live CLI checks were also rehearsed against the disposable demo project.
+**48 tests passed in the latest validation.** Unit tests use mocked Flagsmith responses; live CLI checks were also rehearsed against the disposable demo project.
 
 A few honest limitations:
 
