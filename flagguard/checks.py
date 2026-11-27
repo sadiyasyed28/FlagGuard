@@ -31,8 +31,24 @@ class CheckResult(BaseModel):
     status: CheckStatus
     evidence: dict[str, Any] = Field(default_factory=dict)
     explanation: str
+    why_it_matters: str = ""
     recommended_action: str
+    human_review_required: bool = False
     critical: bool = False
+
+
+SEVERITY_ORDER: dict[CheckStatus, int] = {
+    CheckStatus.FAIL: 0,
+    CheckStatus.WARN: 1,
+    CheckStatus.UNKNOWN: 2,
+    CheckStatus.SKIP: 3,
+    CheckStatus.PASS: 4,
+}
+
+
+def sort_checks_by_severity(checks: list[CheckResult]) -> list[CheckResult]:
+    """Return checks ordered from highest risk (FAIL) to lowest (PASS)."""
+    return sorted(checks, key=lambda c: SEVERITY_ORDER.get(c.status, 99))
 
 
 CHECK_EXISTENCE = "Flag existence and state"
@@ -57,7 +73,9 @@ def check_flag_existence_and_state(
                 status=CheckStatus.FAIL,
                 evidence={"flag": flag_name, "target_environment": target_env, "error": str(exc)},
                 explanation=f"Target environment '{target_env}' is invalid: {exc}",
+                why_it_matters="Cannot safely inspect or modify a non-existent environment in Flagsmith.",
                 recommended_action="Verify the environment name in Flagsmith and retry with a valid environment.",
+                human_review_required=True,
                 critical=True,
             ),
             None,
@@ -69,7 +87,9 @@ def check_flag_existence_and_state(
                 status=CheckStatus.FAIL,
                 evidence={"flag": flag_name, "target_environment": target_env, "error": str(exc)},
                 explanation=f"Flag '{flag_name}' was not found in '{target_env}': {exc}",
+                why_it_matters="Promoting or rolling back a flag that does not exist in the target environment will fail or target the wrong feature.",
                 recommended_action="Create the flag in Flagsmith or check the flag name for typos.",
+                human_review_required=True,
                 critical=True,
             ),
             None,
@@ -81,7 +101,9 @@ def check_flag_existence_and_state(
                 status=CheckStatus.FAIL,
                 evidence={"flag": flag_name, "target_environment": target_env, "error": str(exc)},
                 explanation=f"Could not retrieve flag '{flag_name}' in '{target_env}': {exc}",
+                why_it_matters="Without live Flagsmith state, any release decision would be unverified.",
                 recommended_action="Verify Flagsmith CLI authentication and connectivity.",
+                human_review_required=True,
                 critical=True,
             ),
             None,
@@ -102,7 +124,9 @@ def check_flag_existence_and_state(
                 f"Flag '{state.feature}' exists in '{state.environment}' "
                 f"(enabled={state.enabled}, value={state.value!r})."
             ),
+            why_it_matters="Confirms the target flag and environment exist so parity and variant checks apply to real Flagsmith state.",
             recommended_action="Proceed to parity and experiment checks.",
+            human_review_required=False,
             critical=False,
         ),
         state,
@@ -125,7 +149,9 @@ def check_environment_parity(
             status=CheckStatus.SKIP,
             evidence={"target": {"environment": target_state.environment, "enabled": target_state.enabled, "value": target_state.value}},
             explanation=f"No source environment provided to compare against '{target_state.environment}'.",
+            why_it_matters="Without a source environment comparison, configuration drift between staging and production cannot be detected.",
             recommended_action="Specify a source environment (e.g., Development/Staging) if parity comparison is needed.",
+            human_review_required=True,
             critical=False,
         )
 
@@ -193,7 +219,9 @@ def check_environment_parity(
                 f"'{source_state.environment}' and '{target_state.environment}' match on "
                 f"enabled={target_state.enabled}, value={target_state.value!r}, and variants."
             ),
+            why_it_matters="Source and target environments match, reducing the chance of unexpected behavior changes on release.",
             recommended_action="No environment drift detected.",
+            human_review_required=False,
             critical=False,
         )
 
@@ -211,7 +239,9 @@ def check_environment_parity(
             f"Differences found between '{source_state.environment}' and '{target_state.environment}' "
             f"on [{diff_fields}]{op_note}. Confirm these differences are intentional before changing '{target_state.environment}'."
         ),
+        why_it_matters="Environment differences mean the target environment will behave differently from source unless aligned intentionally.",
         recommended_action="Review the exact per-environment values and confirm the intended target state.",
+        human_review_required=True,
         critical=False,
     )
 
@@ -234,7 +264,9 @@ def check_experiment_and_variants(
             status=CheckStatus.PASS,
             evidence={"type": target_state.type, "variants": []},
             explanation=f"Flag '{target_state.feature}' is a standard (non-multivariate) flag with no active experiment.",
+            why_it_matters="No active experiment split will be disrupted by the requested change.",
             recommended_action="No experiment split to preserve.",
+            human_review_required=False,
             critical=False,
         )
 
@@ -261,7 +293,9 @@ def check_experiment_and_variants(
                 f"Experiment status/win probability is unavailable ({note}). "
                 f"Falling back to retrieved multivariate configuration: {variants_evidence}."
             ),
+            why_it_matters="Flagsmith returned no experiment metrics or winner; changing this multivariate flag could interrupt an untracked split or ship an unvalidated variant.",
             recommended_action="Verify manually whether an A/B test is still collecting data before altering weights or state.",
+            human_review_required=True,
             critical=False,
         )
 
@@ -279,7 +313,9 @@ def check_experiment_and_variants(
                 f"Experiment is currently RUNNING (winner={experiment_result.winner}, "
                 f"chance_to_win={experiment_result.chance_to_win}).{override_note}"
             ),
+            why_it_matters="Modifying flag state or variant weights while an experiment is RUNNING can invalidate ongoing statistical results.",
             recommended_action="Wait for the experiment to conclude or explicitly confirm overriding the active split.",
+            human_review_required=True,
             critical=False,
         )
 
@@ -291,7 +327,9 @@ def check_experiment_and_variants(
             f"Experiment status is {experiment_result.status} "
             f"(winner={experiment_result.winner}, significant={experiment_result.significant})."
         ),
+        why_it_matters="Experiment outcome is available from Flagsmith to inform the release decision.",
         recommended_action="Proceed using the observed experiment outcome.",
+        human_review_required=False,
         critical=False,
     )
 
@@ -308,7 +346,9 @@ def check_release_context(
             status=CheckStatus.SKIP,
             evidence={"conditions": [], "unmet": []},
             explanation="No user-supplied release context provided.",
+            why_it_matters="No external release freeze or QA conditions were supplied to constrain this release.",
             recommended_action="Optionally provide release conditions (e.g. freeze status or QA sign-off).",
+            human_review_required=False,
             critical=False,
         )
 
@@ -319,7 +359,9 @@ def check_release_context(
             status=CheckStatus.WARN,
             evidence={"conditions": conditions, "unmet": unmet},
             explanation=f"Unmet release conditions reported: {', '.join(unmet)}.",
+            why_it_matters="Unmet release conditions indicate a freeze, missing sign-off, or open release blocker.",
             recommended_action="Resolve or explicitly waive unmet release conditions before approving.",
+            human_review_required=True,
             critical=False,
         )
 
@@ -328,7 +370,9 @@ def check_release_context(
         status=CheckStatus.WARN,
         evidence={"conditions": conditions, "unmet": []},
         explanation=f"User-supplied release conditions recorded for human review: {', '.join(conditions)}.",
+        why_it_matters="Explicit release conditions must be verified by a human before applying any change.",
         recommended_action="Confirm all recorded release conditions are satisfied before approving.",
+        human_review_required=True,
         critical=False,
     )
 
