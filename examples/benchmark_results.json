@@ -1,0 +1,36 @@
+{
+  "test_date": "2026-11-27",
+  "project": "FlagGuard Demo (56860)",
+  "feature": "checkout_v2_3",
+  "environments": [
+    "Development",
+    "Production"
+  ],
+  "manual_baseline": {
+    "start_time": "2026-11-27T20:30:51.468477+00:00",
+    "end_time": "2026-11-27T20:30:55.850849+00:00",
+    "elapsed_seconds": 4.382,
+    "user_commands_count": 5,
+    "differences_observed": [
+      "enabled",
+      "value"
+    ],
+    "experiment_recommendation": "No experiment data found",
+    "decision": "Manual review required (enabled/value differ; no experiment data)"
+  },
+  "flagguard_workflow": {
+    "start_time": "2026-11-27T20:30:55.850917+00:00",
+    "end_time": "2026-11-27T20:31:01.854111+00:00",
+    "elapsed_seconds": 6.003,
+    "user_commands_count": 1,
+    "exit_code": 0,
+    "verdict": "REVIEW REQUIRED",
+    "human_review_required": true
+  },
+  "comparison": {
+    "absolute_time_difference_seconds": -1.621,
+    "time_reduction_percent": -36.99,
+    "command_count_difference": 4
+  },
+  "note": "Single-run demonstration on FlagGuard Demo; not statistically significant."
+}
