@@ -1,4 +1,4 @@
-"""Audit JSON report writer with secret redaction and Rich terminal summary."""
+"""Audit JSON report writer with secret redaction, Release Safety Receipt, and Rich UI."""
 
 from __future__ import annotations
 
@@ -47,6 +47,99 @@ def group_findings_by_severity(checks: list[CheckResult]) -> dict[str, list[dict
     return grouped
 
 
+class ReleaseSafetyReceipt(BaseModel):
+    receipt_ref: str
+    flag: str
+    environment: str
+    observed_pre_action_state: dict[str, Any] | None = None
+    verdict: str
+    findings: list[dict[str, str]] = Field(default_factory=list)
+    recommended_action: str
+    approval_status: str
+    executed_action: str
+    read_back_verification: str
+    rollback_info: str
+    timestamp: str
+
+
+def _extract_pre_action_state(report: AuditReport) -> dict[str, Any] | None:
+    if report.execution and report.execution.previous_state is not None:
+        st = report.execution.previous_state
+        return {"enabled": st.enabled, "value": st.value, "type": st.type}
+    if report.proposed_action and report.proposed_action.current_config:
+        return dict(report.proposed_action.current_config)
+    for chk in report.checks:
+        if chk.status == CheckStatus.PASS and "enabled" in chk.evidence:
+            return {
+                "enabled": chk.evidence.get("enabled"),
+                "value": chk.evidence.get("value"),
+                "type": chk.evidence.get("type"),
+            }
+    return None
+
+
+def build_release_receipt(
+    report: AuditReport,
+    report_path: Path | None = None,
+) -> ReleaseSafetyReceipt:
+    """Build a compact evidence-backed Release Safety Receipt from an AuditReport."""
+    receipt_ref = report_path.name if report_path is not None else f"receipt_{report.timestamp}"
+    flag = report.parsed.flag or "unavailable"
+    env = report.parsed.target_environment or "unavailable"
+    verdict_val = report.verdict.verdict.value if report.verdict else "CLARIFICATION_REQUIRED"
+
+    findings = [
+        {"name": c.name, "status": c.status.value, "explanation": c.explanation}
+        for c in sort_checks_by_severity(report.checks)
+    ]
+
+    if report.proposed_action is not None:
+        recommended = report.proposed_action.cli_command
+    else:
+        non_pass = [c for c in sort_checks_by_severity(report.checks) if c.status != CheckStatus.PASS]
+        recommended = non_pass[0].recommended_action if non_pass else "No write proposed (read-only)."
+
+    if report.approval is None:
+        approval_status = "NOT_REQUESTED (read-only)"
+    elif report.approval.granted:
+        approval_status = f"GRANTED (typed={report.approval.typed_confirmation!r})"
+    else:
+        approval_status = f"REJECTED (typed={report.approval.typed_confirmation!r})"
+
+    if report.execution is None or not report.execution.attempted:
+        executed_action = "NONE"
+        read_back = "NOT_APPLICABLE"
+    else:
+        executed_action = report.execution.operation or "EXECUTED"
+        if report.execution.verified:
+            read_back = "VERIFIED"
+        else:
+            err = f" ({report.execution.error})" if report.execution.error else ""
+            read_back = f"FAILED{err}"
+
+    if report.rollback_action is not None:
+        rollback_info = report.rollback_action.rollback_operation
+        if report.rollback_action.limitation:
+            rollback_info += f" [Note: {report.rollback_action.limitation}]"
+    else:
+        rollback_info = "unavailable"
+
+    return ReleaseSafetyReceipt(
+        receipt_ref=receipt_ref,
+        flag=flag,
+        environment=env,
+        observed_pre_action_state=_extract_pre_action_state(report),
+        verdict=verdict_val,
+        findings=findings,
+        recommended_action=recommended,
+        approval_status=approval_status,
+        executed_action=executed_action,
+        read_back_verification=read_back,
+        rollback_info=rollback_info,
+        timestamp=report.timestamp,
+    )
+
+
 class AuditReport(BaseModel):
     request: str
     parsed: ParsedRequest
@@ -57,12 +150,15 @@ class AuditReport(BaseModel):
     rollback_action: RollbackPlan | None = None
     approval: ApprovalRecord | None = None
     execution: WriteExecutionResult | None = None
+    receipt: ReleaseSafetyReceipt | None = None
     timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     metrics: dict[str, Any] = Field(default_factory=dict)
 
     def model_post_init(self, __context: Any) -> None:
         if self.checks and not self.findings_by_severity:
             self.findings_by_severity = group_findings_by_severity(self.checks)
+        if self.receipt is None:
+            self.receipt = build_release_receipt(self)
 
 
 def sanitize_report_json(report: AuditReport, extra_secrets: list[str] | None = None) -> str:
@@ -82,12 +178,13 @@ def write_audit_report(
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     flag_slug = report.parsed.flag or "unknown"
     out_path = out_dir / f"audit_{ts}_{flag_slug}.json"
+    report.receipt = build_release_receipt(report, report_path=out_path)
     out_path.write_text(sanitize_report_json(report, extra_secrets=extra_secrets), encoding="utf-8")
     return out_path
 
 
 def render_terminal_summary(console: Console, report: AuditReport, report_path: Path | None = None) -> None:
-    """Render a concise, risk-prioritized Rich summary of verdict, findings, and next actions."""
+    """Render a concise, risk-prioritized Rich summary and compact Release Safety Receipt."""
     verdict_val = report.verdict.verdict.value if report.verdict else "CLARIFICATION_REQUIRED"
     verdict_color = {"READY": "green", "REVIEW REQUIRED": "yellow", "BLOCKED": "red"}.get(verdict_val, "cyan")
 
@@ -127,21 +224,20 @@ def render_terminal_summary(console: Console, report: AuditReport, report_path: 
 
     console.print(table)
 
-    summary_lines: list[str] = []
-    if report.approval is not None:
-        summary_lines.append(
-            f"[bold]Approval:[/bold] {'GRANTED' if report.approval.granted else 'REJECTED'} "
-            f"(typed={escape(repr(report.approval.typed_confirmation))})"
-        )
-    if report.execution is not None:
-        summary_lines.append(
-            f"[bold]Execution:[/bold] attempted={report.execution.attempted}, "
-            f"success={report.execution.success}, verified={report.execution.verified}"
-        )
-        if report.execution.error:
-            summary_lines.append(f"[bold red]Execution error:[/bold red] {escape(report.execution.error)}")
+    receipt = build_release_receipt(report, report_path=report_path)
+    pre_state_str = repr(receipt.observed_pre_action_state) if receipt.observed_pre_action_state else "unavailable"
+    receipt_lines = [
+        f"[bold]Receipt Ref:[/bold] {escape(receipt.receipt_ref)}",
+        f"[bold]Flag / Env:[/bold] {escape(receipt.flag)} @ {escape(receipt.environment)}",
+        f"[bold]Pre-Action State:[/bold] {escape(pre_state_str)}",
+        f"[bold]Recommended:[/bold] {escape(receipt.recommended_action)}",
+        f"[bold]Approval:[/bold] {escape(receipt.approval_status)}",
+        f"[bold]Executed Action:[/bold] {escape(receipt.executed_action)}",
+        f"[bold]Read-Back:[/bold] {escape(receipt.read_back_verification)}",
+        f"[bold]Rollback:[/bold] {escape(receipt.rollback_info)}",
+        f"[bold]Timestamp:[/bold] {escape(receipt.timestamp)}",
+    ]
     if report_path is not None:
-        summary_lines.append(f"[bold]Audit report:[/bold] {escape(str(report_path))}")
+        receipt_lines.append(f"[bold]Audit JSON:[/bold] {escape(str(report_path))}")
 
-    if summary_lines:
-        console.print(Panel("\n".join(summary_lines), title="Execution & Audit", border_style=verdict_color))
+    console.print(Panel("\n".join(receipt_lines), title="Release Safety Receipt", border_style=verdict_color))

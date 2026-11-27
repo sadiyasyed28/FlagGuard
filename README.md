@@ -172,7 +172,7 @@ agent.py ── coordinates the workflow
 | `flagguard/planner.py` | Builds rollout and rollback proposals |
 | `flagguard/approval.py` | Controls approval and verified execution |
 | `flagguard/agent.py` | Orchestrates the workflow |
-| `flagguard/audit.py` | Writes audit reports and renders summaries |
+| `flagguard/audit.py` | Writes audit reports, Release Safety Receipts, and renders summaries |
 | `flagguard/cli.py` | Exposes the command-line interface |
 | `flagguard/token_metrics.py` | Estimates payload token size and reduction |
 
