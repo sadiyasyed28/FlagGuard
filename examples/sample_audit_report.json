@@ -1,0 +1,192 @@
+{
+  "request": "Prepare checkout_v2_3 for production",
+  "parsed": {
+    "raw_request": "Prepare checkout_v2_3 for production",
+    "flag": "checkout_v2_3",
+    "target_environment": "production",
+    "source_environment": "staging",
+    "operation": "prepare_release",
+    "read_only": false,
+    "needs_clarification": false,
+    "clarification_question": null,
+    "release_context": []
+  },
+  "checks": [
+    {
+      "name": "Flag existence and state",
+      "status": "PASS",
+      "evidence": {
+        "flag": "checkout_v2_3",
+        "environment": "Production",
+        "type": "multivariate",
+        "enabled": false,
+        "value": "\"control\""
+      },
+      "explanation": "Flag 'checkout_v2_3' exists in 'Production' (enabled=False, value='\"control\"').",
+      "recommended_action": "Proceed to parity and experiment checks.",
+      "critical": false
+    },
+    {
+      "name": "Environment parity",
+      "status": "WARN",
+      "evidence": {
+        "source": {
+          "environment": "Development",
+          "enabled": true,
+          "value": "control",
+          "type": "multivariate",
+          "variants": {
+            "one_click_checkout": {
+              "value": "one_click_checkout",
+              "weight": 50.0
+            }
+          }
+        },
+        "target": {
+          "environment": "Production",
+          "enabled": false,
+          "value": "\"control\"",
+          "type": "multivariate",
+          "variants": {
+            "one_click_checkout": {
+              "value": "one_click_checkout",
+              "weight": 50.0
+            }
+          }
+        },
+        "differences": [
+          {
+            "field": "enabled",
+            "Development": true,
+            "Production": false
+          },
+          {
+            "field": "value",
+            "Development": "control",
+            "Production": "\"control\""
+          }
+        ]
+      },
+      "explanation": "Differences found between 'Development' and 'Production' on [enabled, value] for requested operation 'prepare_release'. Confirm these differences are intentional before changing 'Production'.",
+      "recommended_action": "Review the exact per-environment values and confirm the intended target state.",
+      "critical": false
+    },
+    {
+      "name": "Experiment and variant awareness",
+      "status": "UNKNOWN",
+      "evidence": {
+        "type": "multivariate",
+        "variants": [
+          {
+            "key": "one_click_checkout",
+            "value": "one_click_checkout",
+            "weight": 50.0
+          }
+        ],
+        "experiment_available": false,
+        "experiment_status": "NO_DATA",
+        "winner": null,
+        "chance_to_win": {},
+        "p_value": 1.0,
+        "significant": false,
+        "recommendation": "No experiment data found",
+        "note": "No experiment data found"
+      },
+      "explanation": "Experiment status/win probability is unavailable (No experiment data found). Falling back to retrieved multivariate configuration: [{'key': 'one_click_checkout', 'value': 'one_click_checkout', 'weight': 50.0}].",
+      "recommended_action": "Verify manually whether an A/B test is still collecting data before altering weights or state.",
+      "critical": false
+    },
+    {
+      "name": "Release context",
+      "status": "SKIP",
+      "evidence": {
+        "conditions": [],
+        "unmet": []
+      },
+      "explanation": "No user-supplied release context provided.",
+      "recommended_action": "Optionally provide release conditions (e.g. freeze status or QA sign-off).",
+      "critical": false
+    }
+  ],
+  "verdict": {
+    "verdict": "REVIEW REQUIRED",
+    "reasons": [
+      "Environment parity (WARN): Differences found between 'Development' and 'Production' on [enabled, value] for requested operation 'prepare_release'. Confirm these differences are intentional before changing 'Production'.",
+      "Experiment and variant awareness (UNKNOWN): Experiment status/win probability is unavailable (No experiment data found). Falling back to retrieved multivariate configuration: [{'key': 'one_click_checkout', 'value': 'one_click_checkout', 'weight': 50.0}]."
+    ]
+  },
+  "proposed_action": {
+    "flag": "checkout_v2_3",
+    "environment": "Production",
+    "action_type": "enable",
+    "current_config": {
+      "enabled": false,
+      "value": "\"control\"",
+      "type": "multivariate",
+      "variants": [
+        {
+          "key": "one_click_checkout",
+          "value": "one_click_checkout",
+          "weight": 50.0
+        }
+      ]
+    },
+    "proposed_config": {
+      "enabled": true,
+      "value": "\"control\"",
+      "type": "multivariate",
+      "variants": [
+        {
+          "key": "one_click_checkout",
+          "value": "one_click_checkout",
+          "weight": 50.0
+        }
+      ]
+    },
+    "cli_command": "flagsmith flag enable checkout_v2_3 -p 56860 -e <ENV_KEY:Production> --yes --json",
+    "expected_impact": "Enables 'checkout_v2_3' in 'Production' (previously enabled=False)."
+  },
+  "rollback_action": {
+    "flag": "checkout_v2_3",
+    "environment": "Production",
+    "previous_config": {
+      "enabled": false,
+      "value": "\"control\"",
+      "type": "multivariate",
+      "variants": [
+        {
+          "key": "one_click_checkout",
+          "value": "one_click_checkout",
+          "weight": 50.0
+        }
+      ]
+    },
+    "rollback_operation": "flagsmith flag disable checkout_v2_3 -p 56860 -e <ENV_KEY:Production> --yes --json",
+    "expected_effect": "Disables 'checkout_v2_3' in 'Production' if release issues occur.",
+    "limitation": null,
+    "verified_previous_state": true
+  },
+  "approval": null,
+  "execution": {
+    "attempted": false,
+    "success": false,
+    "verified": false,
+    "operation": null,
+    "flag": null,
+    "environment": null,
+    "previous_state": null,
+    "post_write_state": null,
+    "cli_output": null,
+    "error": null
+  },
+  "timestamp": "2026-11-27T20:02:19Z",
+  "metrics": {
+    "tool_calls_count": 3,
+    "tool_calls": [
+      "get_flag_state:checkout_v2_3@production",
+      "get_flag_state:checkout_v2_3@staging",
+      "get_experiment_results:checkout_v2_3@Production"
+    ]
+  }
+}
+

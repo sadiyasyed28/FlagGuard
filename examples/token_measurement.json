@@ -1,0 +1,14 @@
+{
+  "request_tokens": 9,
+  "unfiltered_context_tokens": 575,
+  "filtered_context_tokens": 127,
+  "total_unfiltered_tokens": 584,
+  "total_filtered_tokens": 136,
+  "reduction_percent": 77.91,
+  "unfiltered_bytes": 2297,
+  "filtered_bytes": 506,
+  "is_estimate": true,
+  "tokenizer_method": "char_div_4_estimate",
+  "actual_model_tokens": null,
+  "model_tokens_note": "Not available: FlagGuard deterministic CLI path did not invoke a hosted LLM provider."
+}
