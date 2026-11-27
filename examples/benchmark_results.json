@@ -6,31 +6,89 @@
     "Development",
     "Production"
   ],
-  "manual_baseline": {
-    "start_time": "2026-11-27T20:30:51.468477+00:00",
-    "end_time": "2026-11-27T20:30:55.850849+00:00",
-    "elapsed_seconds": 4.382,
-    "user_commands_count": 5,
-    "differences_observed": [
-      "enabled",
-      "value"
-    ],
-    "experiment_recommendation": "No experiment data found",
-    "decision": "Manual review required (enabled/value differ; no experiment data)"
-  },
-  "flagguard_workflow": {
-    "start_time": "2026-11-27T20:30:55.850917+00:00",
-    "end_time": "2026-11-27T20:31:01.854111+00:00",
-    "elapsed_seconds": 6.003,
-    "user_commands_count": 1,
-    "exit_code": 0,
-    "verdict": "REVIEW REQUIRED",
-    "human_review_required": true
-  },
-  "comparison": {
-    "absolute_time_difference_seconds": -1.621,
-    "time_reduction_percent": -36.99,
+  "num_paired_trials": 3,
+  "trials": [
+    {
+      "trial": 1,
+      "manual": {
+        "start_time": "2026-11-27T21:03:41.797684+00:00",
+        "end_time": "2026-11-27T21:03:53.419153+00:00",
+        "elapsed_seconds": 11.621,
+        "commands_count": 5,
+        "differences_observed": [
+          "enabled",
+          "value"
+        ],
+        "experiment_recommendation": "No experiment data found",
+        "decision": "Manual review required (enabled/value differ; no experiment data)"
+      },
+      "flagguard": {
+        "start_time": "2026-11-27T21:03:53.419229+00:00",
+        "end_time": "2026-11-27T21:04:20.838019+00:00",
+        "elapsed_seconds": 27.419,
+        "commands_count": 1,
+        "exit_code": 0,
+        "verdict": "REVIEW REQUIRED",
+        "human_review_required": true
+      }
+    },
+    {
+      "trial": 2,
+      "manual": {
+        "start_time": "2026-11-27T21:04:20.838053+00:00",
+        "end_time": "2026-11-27T21:04:26.671456+00:00",
+        "elapsed_seconds": 5.833,
+        "commands_count": 5,
+        "differences_observed": [
+          "enabled",
+          "value"
+        ],
+        "experiment_recommendation": "No experiment data found",
+        "decision": "Manual review required (enabled/value differ; no experiment data)"
+      },
+      "flagguard": {
+        "start_time": "2026-11-27T21:04:26.671475+00:00",
+        "end_time": "2026-11-27T21:04:41.330368+00:00",
+        "elapsed_seconds": 14.659,
+        "commands_count": 1,
+        "exit_code": 0,
+        "verdict": "REVIEW REQUIRED",
+        "human_review_required": true
+      }
+    },
+    {
+      "trial": 3,
+      "manual": {
+        "start_time": "2026-11-27T21:04:41.330389+00:00",
+        "end_time": "2026-11-27T21:04:44.820250+00:00",
+        "elapsed_seconds": 3.49,
+        "commands_count": 5,
+        "differences_observed": [
+          "enabled",
+          "value"
+        ],
+        "experiment_recommendation": "No experiment data found",
+        "decision": "Manual review required (enabled/value differ; no experiment data)"
+      },
+      "flagguard": {
+        "start_time": "2026-11-27T21:04:44.820284+00:00",
+        "end_time": "2026-11-27T21:04:50.764793+00:00",
+        "elapsed_seconds": 5.944,
+        "commands_count": 1,
+        "exit_code": 0,
+        "verdict": "REVIEW REQUIRED",
+        "human_review_required": true
+      }
+    }
+  ],
+  "summary": {
+    "manual_median_seconds": 5.833,
+    "flagguard_median_seconds": 14.659,
+    "absolute_time_difference_seconds": -8.826,
+    "time_reduction_percent": -151.31,
+    "manual_commands_count": 5,
+    "flagguard_commands_count": 1,
     "command_count_difference": 4
   },
-  "note": "Single-run demonstration on FlagGuard Demo; not statistically significant."
+  "note": "Three paired scripted trials on FlagGuard Demo; not statistically significant."
 }
