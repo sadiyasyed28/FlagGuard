@@ -76,9 +76,9 @@ For the **real integration**, use the CLI with a Flagsmith project you own. The 
 FlagGuard connects an agent-style release request to targeted Flagsmith reads, deterministic risk checks, and a practical release decision.
 
 **Track 4 · Flagsmith Agent Skills**  
-The reusable [Release Safety Skill](skills/flagguard-release-safety/SKILL.md) gives a compatible coding agent a repeatable, safety-first workflow using verified Flagsmith CLI commands.
+The reusable [Release Safety Skill](.agents/skills/flagguard-release-safety/SKILL.md) is placed in the project-level agent skills directory so compatible agents can discover it. The [full workflow and verified command matrix](skills/flagguard-release-safety/SKILL.md) remain available in the repository.
 
-The skill and CLI share the same core safety principles: read first, explain evidence, ask before writing, and verify after an approved change.
+To use it, open FlagGuard in a compatible coding agent and ask it to audit a flag, compare environments, or prepare a rollout. The skill directs the agent to read first, explain evidence, require exact human approval before writes, and verify approved changes afterward.
 
 ## Quick start
 
@@ -157,6 +157,6 @@ Built for **Toggle Wars · WeMakeDevs × Flagsmith**.
 
 <div align="center">
 
-[Live Demo](https://flagguard-blzi.onrender.com) · [Judge Walkthrough](docs/judge_walkthrough.md) · [Agent Skill](skills/flagguard-release-safety/SKILL.md)
+[Live Demo](https://flagguard-blzi.onrender.com) · [Judge Walkthrough](docs/judge_walkthrough.md) · [Agent Skill](.agents/skills/flagguard-release-safety/SKILL.md)
 
 </div>
