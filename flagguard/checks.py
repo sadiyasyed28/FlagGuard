@@ -81,14 +81,24 @@ def check_flag_existence_and_state(
             None,
         )
     except FlagsmithNotFoundError as exc:
+        if getattr(client, "is_simulated", False):
+            explanation = (
+                f"Flag '{flag_name}' was not found in the selected simulated '{target_env}' environment."
+            )
+            recommended_action = (
+                "Check the flag name spelling or select the READY or REVIEW scenario fixture."
+            )
+        else:
+            explanation = f"Flag '{flag_name}' was not found in '{target_env}': {exc}"
+            recommended_action = "Create the flag in Flagsmith or check the flag name for typos."
         return (
             CheckResult(
                 name=CHECK_EXISTENCE,
                 status=CheckStatus.FAIL,
                 evidence={"flag": flag_name, "target_environment": target_env, "error": str(exc)},
-                explanation=f"Flag '{flag_name}' was not found in '{target_env}': {exc}",
+                explanation=explanation,
                 why_it_matters="Promoting or rolling back a flag that does not exist in the target environment will fail or target the wrong feature.",
-                recommended_action="Create the flag in Flagsmith or check the flag name for typos.",
+                recommended_action=recommended_action,
                 human_review_required=True,
                 critical=True,
             ),
@@ -141,17 +151,39 @@ def check_environment_parity(
     source_state: FlagState | None,
     target_state: FlagState,
     operation: OperationType | None = None,
+    source_error: str | None = None,
 ) -> CheckResult:
     """Check 2: Compare staging/source and production/target enabled state, value, and variants."""
     if source_state is None:
+        parity_required = operation in (None, OperationType.PREPARE_RELEASE, OperationType.COMPARE)
+        if source_error:
+            explanation = f"Source environment comparison data unavailable ({source_error})."
+            why = "Without source environment data, configuration drift between environments cannot be verified."
+            review_req = True
+        elif not parity_required and operation is not None:
+            explanation = f"Environment parity skipped (not required for '{operation.value}' without a source environment)."
+            why = "Parity comparison is optional for single-environment audits and rollbacks."
+            review_req = False
+        else:
+            explanation = f"No source environment provided to compare against '{target_state.environment}'."
+            why = "Without a source environment comparison, configuration drift between staging and production cannot be detected."
+            review_req = True
+
         return CheckResult(
             name=CHECK_PARITY,
             status=CheckStatus.SKIP,
-            evidence={"target": {"environment": target_state.environment, "enabled": target_state.enabled, "value": target_state.value}},
-            explanation=f"No source environment provided to compare against '{target_state.environment}'.",
-            why_it_matters="Without a source environment comparison, configuration drift between staging and production cannot be detected.",
+            evidence={
+                "target": {
+                    "environment": target_state.environment,
+                    "enabled": target_state.enabled,
+                    "value": target_state.value,
+                },
+                "source_error": source_error,
+            },
+            explanation=explanation,
+            why_it_matters=why,
             recommended_action="Specify a source environment (e.g., Development/Staging) if parity comparison is needed.",
-            human_review_required=True,
+            human_review_required=review_req,
             critical=False,
         )
 

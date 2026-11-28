@@ -65,7 +65,7 @@ def run_agent(
     checks: list[CheckResult] = [check1]
 
     if check1.status == CheckStatus.FAIL and check1.critical:
-        verdict = compute_verdict(checks)
+        verdict = compute_verdict(checks, operation=parsed.operation)
         return AgentResult(
             parsed=parsed,
             target_state=None,
@@ -78,6 +78,7 @@ def run_agent(
     assert target_state is not None
 
     source_state: FlagState | None = None
+    source_error: str | None = None
     needs_source = parsed.operation in (OperationType.PREPARE_RELEASE, OperationType.COMPARE)
     if (
         needs_source
@@ -87,10 +88,18 @@ def run_agent(
         tool_calls.append(f"get_flag_state:{parsed.flag}@{parsed.source_environment}")
         try:
             source_state = client.get_flag_state(parsed.flag, parsed.source_environment, project=project)
-        except FlagsmithError:
+        except FlagsmithError as exc:
             source_state = None
+            source_error = str(exc)
 
-    checks.append(check_environment_parity(source_state, target_state, operation=parsed.operation))
+    checks.append(
+        check_environment_parity(
+            source_state,
+            target_state,
+            operation=parsed.operation,
+            source_error=source_error,
+        )
+    )
 
     tool_calls.append(f"get_experiment_results:{target_state.feature}@{target_state.environment}")
     exp_result = client.get_experiment_results(
@@ -102,7 +111,7 @@ def run_agent(
     checks.append(check_experiment_and_variants(target_state, exp_result, operation=parsed.operation))
     checks.append(check_release_context(parsed.release_context, unmet_conditions=unmet_conditions))
 
-    verdict = compute_verdict(checks)
+    verdict = compute_verdict(checks, operation=parsed.operation)
 
     proposal: ProposedAction | None = None
     rollout: RolloutPlan | None = None

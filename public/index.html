@@ -332,6 +332,55 @@
     }
     .sample:hover { background: var(--pink); }
 
+    .clarify-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 2px dashed rgba(26, 18, 46, 0.35);
+    }
+    .clarify-label {
+      font-family: var(--px);
+      font-size: 8px;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+    .clarify-examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .clarify-btn {
+      font-family: var(--vt);
+      font-size: 18px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      padding: 4px 10px;
+      box-shadow: 2px 2px 0 var(--border);
+      cursor: pointer;
+      text-align: left;
+    }
+    .clarify-btn:hover { background: var(--aqua); }
+    .clarify-btn:focus-visible, .retry-btn:focus-visible {
+      outline: 3px solid var(--aqua);
+      outline-offset: 2px;
+    }
+    .clarify-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .retry-btn {
+      font-family: var(--px);
+      font-size: 8px;
+      background: var(--cream-soft);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      padding: 6px 9px;
+      box-shadow: 2px 2px 0 var(--border);
+      cursor: pointer;
+    }
+    .retry-btn:hover { background: var(--pink); }
+
     .run-btn {
       width: 100%;
       font-family: var(--px);
@@ -698,7 +747,7 @@
     <div class="gate-grid">
       <section class="gate-panel" aria-label="Release request builder">
         <h3 class="panel-label">1. CHOOSE SCENARIO &amp; REQUEST</h3>
-        <p class="panel-sub">Select a simulated fixture and run a plain-English check.</p>
+        <p class="panel-sub">Scenario selection provides simulated environment data. The request determines which checks run and the final verdict.</p>
 
         <div class="scenarios" role="group" aria-label="Demo scenario">
           <button class="scenario" data-scenario="ready" aria-pressed="false">[✓] READY</button>
@@ -819,22 +868,68 @@
         "</div>";
     }
 
+    const DEFAULT_EXAMPLES = [
+      "Prepare checkout_v2_3 for production",
+      "Audit checkout_v2_3 in production",
+      "Compare development and production for checkout_v2_3",
+      "Prepare a rollback for checkout_v2_3",
+    ];
+
+    function renderClarification(question, suggestedRequests) {
+      const examples = (suggestedRequests && suggestedRequests.length) ? suggestedRequests : DEFAULT_EXAMPLES;
+      const buttons = examples
+        .map((ex) => '<button type="button" class="clarify-btn" data-request="' + esc(ex) + '">' + esc(ex) + "</button>")
+        .join("");
+      output.className = "pop-in";
+      output.innerHTML =
+        '<div class="verdict-card v-review">' +
+        '<div class="verdict-top"><span class="verdict-title">CLARIFICATION NEEDED</span><span class="verdict-chip">0 CALLS</span></div>' +
+        '<p class="verdict-desc">' + esc(question) + "</p>" +
+        '<div class="clarify-box">' +
+        '<p class="clarify-label">CLICK AN EXAMPLE TO RUN IT:</p>' +
+        '<div class="clarify-examples">' + buttons + "</div>" +
+        '<div class="clarify-actions"><button type="button" class="retry-btn" id="retry-focus">EDIT REQUEST</button></div>' +
+        "</div></div>";
+
+      output.querySelectorAll(".clarify-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          requestBox.value = btn.dataset.request;
+          runCheck();
+        });
+      });
+      const retryBtn = document.querySelector("#retry-focus");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+          requestBox.focus();
+          requestBox.select();
+        });
+      }
+    }
+
     function render(data) {
       output.className = "pop-in";
       if (data.needs_clarification) {
-        output.innerHTML =
-          '<div class="verdict-card v-review">' +
-          '<div class="verdict-top"><span class="verdict-title">CLARIFICATION NEEDED</span><span class="verdict-chip">0 CALLS</span></div>' +
-          '<p class="verdict-desc">' + esc(data.clarification_question) + "</p></div>";
+        renderClarification(data.clarification_question, data.suggested_requests);
         return;
       }
 
       const verdict = data.verdict?.verdict ?? "REVIEW REQUIRED";
+      const expectedByScenario = { ready: "READY", review: "REVIEW REQUIRED", blocked: "BLOCKED" };
+      const expectedVerdict = expectedByScenario[data.scenario];
+      const conflictNote =
+        expectedVerdict && expectedVerdict !== verdict
+          ? '<div class="verdict-meta"><b>Scenario note:</b> You selected SCENARIO DATA: ' +
+            esc(data.scenario.toUpperCase()) +
+            ", but your request evaluated to " +
+            esc(verdict) +
+            ".</div>"
+          : "";
       let html =
         '<div class="verdict-card ' + verdictClass(verdict) + '">' +
         '<div class="verdict-top"><span class="verdict-title">' + verdictIcon(verdict) + esc(verdict) + "</span>" +
-        '<span class="verdict-chip">FIXTURE: ' + esc(data.scenario.toUpperCase()) + "</span></div>" +
+        '<span class="verdict-chip">SCENARIO DATA: ' + esc(data.scenario.toUpperCase()) + "</span></div>" +
         '<p class="verdict-desc">' + esc(verdictMeaning(verdict)) + "</p>" +
+        conflictNote +
         '<div class="verdict-meta">' + esc(data.project) + " · 0 external Flagsmith calls</div>" +
         '</div><div class="checks">';
 
@@ -869,7 +964,17 @@
       output.innerHTML = html;
     }
 
-    runButton.addEventListener("click", async () => {
+    async function runCheck() {
+      const trimmed = requestBox.value.trim();
+      if (!trimmed) {
+        renderClarification(
+          "Please enter a release request with an action, flag, and environment, or click an example below.",
+          DEFAULT_EXAMPLES
+        );
+        requestBox.focus();
+        return;
+      }
+
       runButton.disabled = true;
       runButton.textContent = "CHECKING...";
       showLoading();
@@ -877,10 +982,15 @@
         const response = await fetch("/api/demo/run", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ request: requestBox.value, scenario }),
+          body: JSON.stringify({ request: trimmed, scenario }),
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "Request failed");
+        if (!response.ok) {
+          const detail = Array.isArray(data.detail)
+            ? data.detail.map((item) => item.msg || "Invalid request").join("; ")
+            : data.detail;
+          throw new Error(detail || "Request failed");
+        }
         render(data);
       } catch (error) {
         output.className = "pop-in";
@@ -889,7 +999,9 @@
         runButton.disabled = false;
         runButton.textContent = "RUN SAFETY CHECK ►";
       }
-    });
+    }
+
+    runButton.addEventListener("click", runCheck);
   </script>
 </body>
 </html>

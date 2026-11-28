@@ -57,6 +57,38 @@ _ROLLBACK_RE = re.compile(
     re.IGNORECASE,
 )
 
+EXAMPLE_REQUESTS: tuple[str, ...] = (
+    "Prepare checkout_v2_3 for production",
+    "Audit checkout_v2_3 in production",
+    "Compare development and production for checkout_v2_3",
+    "Prepare a rollback for checkout_v2_3",
+)
+
+_PREPARE_FLAG_ONLY_RE = re.compile(
+    rf"^(?:please\s+)?prepare\s+(?:flag\s+)?(?P<flag>{_FLAG_TOKEN})$",
+    re.IGNORECASE,
+)
+_PREPARE_ENV_ONLY_RE = re.compile(
+    rf"^(?:please\s+)?prepare\s+(?:for|to)\s+(?P<target>{_ENV_TOKEN})$",
+    re.IGNORECASE,
+)
+_AUDIT_FLAG_ONLY_RE = re.compile(
+    rf"^(?:please\s+)?audit\s+(?:flag\s+)?(?P<flag>{_FLAG_TOKEN})$",
+    re.IGNORECASE,
+)
+_AUDIT_ENV_ONLY_RE = re.compile(
+    rf"^(?:please\s+)?audit\s+(?:in|on|for)\s+(?P<target>{_ENV_TOKEN})$",
+    re.IGNORECASE,
+)
+_COMPARE_ONE_ENV_FLAG_RE = re.compile(
+    rf"^(?:please\s+)?compare\s+(?P<source>{_ENV_TOKEN})\s+(?:for|on)\s+(?:flag\s+)?(?P<flag>{_FLAG_TOKEN})$",
+    re.IGNORECASE,
+)
+_COMPARE_ENVS_ONLY_RE = re.compile(
+    rf"^(?:please\s+)?compare\s+(?P<source>{_ENV_TOKEN})\s+(?:and|vs\.?|versus|to|with)\s+(?P<target>{_ENV_TOKEN})$",
+    re.IGNORECASE,
+)
+
 
 def parse_request(
     raw_request: str,
@@ -133,18 +165,43 @@ def parse_request(
         )
 
     lower = cleaned.lower()
-    if "compare" in lower:
-        question = "Which two environments and flag should I compare (e.g., 'Compare staging and production for checkout_v2_3')?"
+    if match := _COMPARE_ONE_ENV_FLAG_RE.match(cleaned):
+        src = match.group("source").lower()
+        flg = match.group("flag")
+        question = (
+            f"Which second environment should I compare '{src}' with for '{flg}' "
+            f"(e.g., 'Compare {src} and production for {flg}')?"
+        )
+    elif match := _COMPARE_ENVS_ONLY_RE.match(cleaned):
+        src = match.group("source").lower()
+        tgt = match.group("target").lower()
+        question = (
+            f"Which flag should I compare between '{src}' and '{tgt}' "
+            f"(e.g., 'Compare {src} and {tgt} for checkout_v2_3')?"
+        )
+    elif "compare" in lower:
+        question = "Which two environments and flag should I compare (e.g., 'Compare development and production for checkout_v2_3')?"
+    elif match := _AUDIT_FLAG_ONLY_RE.match(cleaned):
+        flg = match.group("flag")
+        question = f"Which environment should I audit '{flg}' in (e.g., 'Audit {flg} in production')?"
+    elif match := _AUDIT_ENV_ONLY_RE.match(cleaned):
+        tgt = match.group("target").lower()
+        question = f"Which flag should I audit in '{tgt}' (e.g., 'Audit checkout_v2_3 in {tgt}')?"
     elif "audit" in lower:
         question = "Which flag and environment should I audit (e.g., 'Audit checkout_v2_3 in production')?"
     elif "rollback" in lower:
         question = "Which flag should I prepare a rollback for (e.g., 'Prepare a rollback for checkout_v2_3')?"
+    elif match := _PREPARE_FLAG_ONLY_RE.match(cleaned):
+        flg = match.group("flag")
+        question = f"Which target environment should I prepare '{flg}' for (e.g., 'Prepare {flg} for production')?"
+    elif match := _PREPARE_ENV_ONLY_RE.match(cleaned):
+        tgt = match.group("target").lower()
+        question = f"Which flag should I prepare for '{tgt}' (e.g., 'Prepare checkout_v2_3 for {tgt}')?"
     elif "prepare" in lower:
         question = "Which flag and target environment should I prepare (e.g., 'Prepare checkout_v2_3 for production')?"
     else:
         question = (
-            "I didn't recognize that request. Supported requests are: prepare for <env>, "
-            "audit in <env>, compare <env1> and <env2> for <flag>, or prepare a rollback for <flag>."
+            "I didn't recognize that request. Choose a supported release check or try one of the examples below."
         )
 
     return ParsedRequest(

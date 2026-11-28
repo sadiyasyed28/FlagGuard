@@ -88,3 +88,83 @@ def test_demo_adapter_has_no_mutation_methods():
     assert not hasattr(fixture, "enable_flag")
     assert not hasattr(fixture, "disable_flag")
     assert not hasattr(fixture, "update_flag")
+
+
+def test_greeting_and_random_text_return_helpful_clarification_and_examples():
+    for text in ("hi", "asdf random text 123"):
+        response = client.post("/api/demo/run", json={"request": text, "scenario": "review"})
+        body = response.json()
+        assert response.status_code == 200
+        assert body["needs_clarification"] is True
+        assert body["clarification_question"]
+        assert body["verdict"] is None
+        assert body["receipt"]["flag"] == "unavailable"
+        assert body["safety"]["external_flagsmith_calls"] == 0
+        assert body["suggested_requests"] == [
+            "Prepare checkout_v2_3 for production",
+            "Audit checkout_v2_3 in production",
+            "Compare development and production for checkout_v2_3",
+            "Prepare a rollback for checkout_v2_3",
+        ]
+
+
+def test_missing_environment_asks_only_for_required_environment():
+    prepare_resp = client.post(
+        "/api/demo/run",
+        json={"request": "Prepare checkout_v2_3", "scenario": "review"},
+    ).json()
+    assert prepare_resp["needs_clarification"] is True
+    assert "target environment" in prepare_resp["clarification_question"].lower()
+    assert "which flag" not in prepare_resp["clarification_question"].lower()
+
+    audit_resp = client.post(
+        "/api/demo/run",
+        json={"request": "Audit checkout_v2_3", "scenario": "review"},
+    ).json()
+    assert audit_resp["needs_clarification"] is True
+    assert "environment" in audit_resp["clarification_question"].lower()
+    assert "which flag" not in audit_resp["clarification_question"].lower()
+
+    compare_resp = client.post(
+        "/api/demo/run",
+        json={"request": "Compare development for checkout_v2_3", "scenario": "review"},
+    ).json()
+    assert compare_resp["needs_clarification"] is True
+    assert "second environment" in compare_resp["clarification_question"].lower()
+    assert "which flag" not in compare_resp["clarification_question"].lower()
+
+
+def test_unknown_flag_explains_simulated_environment_without_real_account_claim():
+    response = client.post(
+        "/api/demo/run",
+        json={"request": "Prepare nonexistent_flag for production", "scenario": "review"},
+    )
+    body = response.json()
+    assert response.status_code == 200
+    assert body["verdict"]["verdict"] == "BLOCKED"
+    check = body["checks"][0]
+    assert "simulated" in check["explanation"].lower()
+    assert "spelling" in check["recommended_action"].lower()
+    assert "fixture" in check["recommended_action"].lower()
+    assert "create the flag in flagsmith" not in check["recommended_action"].lower()
+
+
+def test_repeated_requests_return_fresh_receipts_without_staleness():
+    first = client.post(
+        "/api/demo/run",
+        json={"request": "Prepare checkout_v2_3 for production", "scenario": "ready"},
+    ).json()
+    assert first["receipt"]["flag"] == "checkout_v2_3"
+    assert first["receipt"]["verdict"] == "READY"
+
+    second = client.post(
+        "/api/demo/run",
+        json={"request": "Audit welcome_banner in production", "scenario": "review"},
+    ).json()
+    assert second["receipt"]["flag"] == "welcome_banner"
+    assert second["receipt"]["verdict"] == "REVIEW REQUIRED"
+
+    third = client.post("/api/demo/run", json={"request": "hi", "scenario": "ready"}).json()
+    assert third["needs_clarification"] is True
+    assert third["receipt"]["flag"] == "unavailable"
+    assert third["receipt"]["receipt_ref"] != second["receipt"]["receipt_ref"]

@@ -5,6 +5,7 @@ from flagguard.flagsmith_client import ExperimentResult, FlagsmithNotFoundError,
 class DemoFlagsmithClient:
     """Fixture adapter: no network access and deliberately no write methods."""
     PROJECT_LABEL = "FlagGuard Demo Sandbox (simulated)"
+    is_simulated = True
 
     def __init__(self, scenario: str = "review") -> None:
         if scenario not in {"ready", "review", "blocked"}:
@@ -22,7 +23,9 @@ class DemoFlagsmithClient:
     def get_flag_state(self, flag_name: str, environment_name: str, project=None) -> FlagState:
         environment = self._environment(environment_name)
         if self.scenario == "blocked" or flag_name.lower() == "nonexistent_flag":
-            raise FlagsmithNotFoundError(f"'{flag_name}' is absent from the simulated demo project.")
+            raise FlagsmithNotFoundError(
+                f"'{flag_name}' was not found in the selected simulated '{environment}' environment (fixture: {self.scenario.upper()})."
+            )
         if self.scenario == "ready":
             return FlagState(feature=flag_name, environment=environment, type="boolean", enabled=True, value=None, variants=[])
         development = environment == "Development"

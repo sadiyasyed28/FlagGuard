@@ -13,6 +13,7 @@ from flagguard.audit import AuditReport
 from flagguard.checks import sort_checks_by_severity
 from flagguard.demo_client import DemoFlagsmithClient
 from flagguard.flagsmith_client import FlagsmithError
+from flagguard.parser import EXAMPLE_REQUESTS
 
 app = FastAPI(
     title="FlagGuard Demo",
@@ -70,6 +71,7 @@ def run_demo(payload: DemoRunRequest):
         "scenario": payload.scenario,
         "needs_clarification": result.needs_clarification,
         "clarification_question": result.clarification_question,
+        "suggested_requests": list(EXAMPLE_REQUESTS) if result.needs_clarification else [],
         "parsed": result.parsed.model_dump(mode="json"),
         "checks": [c.model_dump(mode="json") for c in ordered_checks],
         "verdict": result.verdict.model_dump(mode="json") if result.verdict else None,
