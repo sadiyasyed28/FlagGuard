@@ -11,7 +11,8 @@
 
 **FlagGuard was built for Toggle Wars (WeMakeDevs × Flagsmith)**, with a focus on **Track 02: AI Agents & Feature Flags** and **Track 04: Flagsmith Agent Skills**.
 
-🌐 **[Try the live interactive demo](https://flagguard-blzi.onrender.com)** — simulated Flagsmith fixtures, read-only, and safe to explore (no credentials or live writes).
+- **Live Demo:** https://flagguard-blzi.onrender.com *(simulated Flagsmith fixtures, read-only, no credentials or live writes)*
+- **Repository:** https://github.com/sadiyasyed28/FlagGuard
 
 ---
 
