@@ -3,34 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#181715">
+  <meta name="theme-color" content="#242127">
   <meta name="description" content="FlagGuard checks a feature-flag release, identifies risks, gives a verdict, and prepares a safe rollout or rollback plan.">
-  <title>FlagGuard — Release Safety Desktop</title>
+  <title>FlagGuard OS — Pixel Release-Safety Desktop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <style>
     :root {
-      --desktop: #181715;
-      --desktop-dot: #2b2925;
-      --paper: #f4efe6;
-      --paper-alt: #ebe4d7;
-      --paper-card: #fbf8f2;
-      --ink: #1a1816;
-      --ink-muted: #5a544b;
-      --border: #1a1816;
-      --border-soft: #c9bfae;
-      --titlebar: #262320;
-      --titlebar-ink: #f4efe6;
-      --brick: #c94a38;
-      --brick-dark: #9c3425;
-      --teal: #2a7878;
-      --teal-bg: #e1f0ef;
-      --ready: #1f6f50;
-      --ready-bg: #e2f2ea;
-      --amber: #9a5b13;
-      --amber-bg: #faeed8;
-      --blocked: #a8322d;
-      --blocked-bg: #fae4e2;
-      --mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
-      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --pink: #F4A0B8;
+      --pink-deep: #D97997;
+      --coral: #F06B55;
+      --coral-deep: #C44936;
+      --yellow: #F6D95C;
+      --cream: #FFF4E5;
+      --cream-alt: #F6E6CF;
+      --ink: #242127;
+      --ink-dark: #141216;
+      --ink-muted: #5C5361;
+      --aqua: #73D5D0;
+      --aqua-deep: #3DA39E;
+      --px-font: "Press Start 2P", ui-monospace, "Cascadia Mono", monospace;
+      --vt-font: "VT323", ui-monospace, "Cascadia Mono", "Consolas", monospace;
+      --body-font: ui-monospace, "Cascadia Mono", "Consolas", monospace;
     }
 
     * { box-sizing: border-box; }
@@ -38,329 +33,512 @@
     body {
       margin: 0;
       color: var(--ink);
-      background-color: var(--desktop);
-      background-image: radial-gradient(var(--desktop-dot) 1px, transparent 1px);
+      background-color: var(--ink);
+      background-image:
+        linear-gradient(45deg, #2b272f 25%, transparent 25%),
+        linear-gradient(-45deg, #2b272f 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2b272f 75%),
+        linear-gradient(-45deg, transparent 75%, #2b272f 75%);
       background-size: 16px 16px;
-      font: 15px/1.5 var(--sans);
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      font-family: var(--body-font);
+      font-size: 14px;
+      line-height: 1.5;
     }
 
-    /* Top OS Menu Bar */
-    .menubar {
-      background: var(--paper);
-      border-bottom: 2px solid var(--border);
-      padding: 8px 20px;
+    /* Top OS System Bar */
+    .sysbar {
+      background: var(--cream);
+      border-bottom: 3px solid var(--ink-dark);
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      font-family: var(--mono);
-      font-size: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
-    .menubar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .os-brand {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-weight: 800; font-size: 13px; letter-spacing: .02em;
-    }
-    .menu-pill {
-      border: 1.5px solid var(--border);
-      background: var(--teal-bg);
-      color: var(--teal);
-      padding: 2px 8px;
-      font-weight: 700;
+    .sysbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .os-logo {
+      font-family: var(--px-font);
       font-size: 11px;
-      letter-spacing: .06em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-dark);
     }
-    .menubar-right { display: flex; align-items: center; gap: 14px; }
-    .menubar a {
-      color: var(--ink);
+    .demo-chip {
+      font-family: var(--px-font);
+      font-size: 9px;
+      background: var(--yellow);
+      color: var(--ink-dark);
+      border: 2px solid var(--ink-dark);
+      padding: 4px 7px;
+      box-shadow: 2px 2px 0 var(--ink-dark);
+    }
+    .sys-stat {
+      font-family: var(--vt-font);
+      font-size: 19px;
+      color: var(--ink-muted);
+      line-height: 1;
+    }
+    .sysbar-right a {
+      font-family: var(--px-font);
+      font-size: 9.5px;
       text-decoration: none;
-      font-weight: 700;
-      border-bottom: 1.5px solid var(--brick);
+      color: var(--ink-dark);
+      background: var(--aqua);
+      border: 2px solid var(--ink-dark);
+      padding: 6px 10px;
+      box-shadow: 2px 2px 0 var(--ink-dark);
+      display: inline-block;
     }
-    .menubar a:hover { color: var(--brick); }
+    .sysbar-right a:hover { background: var(--pink); }
 
-    /* Workspace */
-    .workspace {
-      max-width: 1140px;
+    /* Desktop Canvas */
+    .desktop {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 22px 18px 48px;
+      padding: 22px 18px 54px;
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
     }
 
-    /* Intro Window */
-    .window {
-      background: var(--paper);
-      border: 2px solid var(--border);
-      box-shadow: 4px 4px 0 #0b0a09;
-      margin-bottom: 20px;
+    /* Left Desktop Shortcut Icons */
+    .dock {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 6px;
+    }
+    .desk-icon {
+      background: transparent;
+      border: 2px solid transparent;
+      color: var(--cream);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 4px;
+      font-family: var(--vt-font);
+      font-size: 17px;
+      line-height: 1;
+      text-align: center;
+    }
+    .desk-icon:hover {
+      background: rgba(244, 160, 184, .18);
+      border-color: var(--pink);
+    }
+
+    /* Retro Window Primitive */
+    .win {
+      background: var(--cream);
+      border: 3px solid var(--ink-dark);
+      box-shadow: 6px 6px 0 var(--ink-dark);
     }
     .titlebar {
-      background: var(--titlebar);
-      color: var(--titlebar-ink);
-      padding: 7px 12px;
+      background: var(--pink);
+      color: var(--ink-dark);
+      border-bottom: 3px solid var(--ink-dark);
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .04em;
-      border-bottom: 2px solid var(--border);
     }
-    .titlebar-left { display: flex; align-items: center; gap: 8px; }
-    .win-controls { display: inline-flex; gap: 5px; }
-    .win-box {
-      width: 11px; height: 11px;
-      border: 1.5px solid var(--paper);
-      background: transparent;
+    .titlebar.aqua { background: var(--aqua); }
+    .titlebar.yellow { background: var(--yellow); }
+    .titlebar.coral { background: var(--coral); color: var(--cream); }
+    .win-title {
+      font-family: var(--px-font);
+      font-size: 10px;
+      letter-spacing: .03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .win-btns { display: inline-flex; gap: 5px; }
+    .win-sq {
+      width: 13px;
+      height: 13px;
+      border: 2px solid var(--ink-dark);
+      background: var(--cream);
       display: inline-block;
     }
-    .win-box.accent { background: var(--brick); border-color: var(--brick); }
+    .win-sq.x { background: var(--coral); }
 
-    .intro-body {
-      padding: 18px 20px;
+    /* Hero Application Window + Overlapping Alert Popup */
+    .hero-stage {
+      position: relative;
+      margin-bottom: 26px;
+    }
+    .hero-body {
+      padding: 20px 22px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 20px;
       flex-wrap: wrap;
     }
-    .intro-copy { max-width: 720px; }
-    .intro-copy h1 {
-      margin: 0 0 6px;
-      font-size: clamp(24px, 3.6vw, 34px);
-      line-height: 1.12;
-      letter-spacing: -.03em;
+    .mascot-frame {
+      background: var(--ink);
+      border: 3px solid var(--ink-dark);
+      padding: 12px;
+      box-shadow: 4px 4px 0 var(--pink-deep);
+      flex-shrink: 0;
     }
-    .intro-copy h1 span { color: var(--brick); }
-    .intro-copy p { margin: 0; color: var(--ink-muted); font-size: 15px; }
-    .status-popup {
-      background: var(--paper-alt);
-      border: 2px solid var(--border);
-      padding: 10px 14px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      min-width: 220px;
-      box-shadow: 3px 3px 0 var(--border);
+    .hero-copy { flex: 1; min-width: 240px; }
+    .hero-copy h1 {
+      font-family: var(--px-font);
+      font-size: clamp(16px, 2.5vw, 24px);
+      line-height: 1.45;
+      margin: 0 0 10px;
+      color: var(--ink-dark);
     }
-    .status-popup strong { display: block; color: var(--teal); margin-bottom: 3px; }
+    .hero-copy h1 span {
+      background: var(--yellow);
+      padding: 2px 6px;
+      border: 2px solid var(--ink-dark);
+      display: inline-block;
+    }
+    .hero-copy p {
+      margin: 0;
+      font-family: var(--vt-font);
+      font-size: 22px;
+      line-height: 1.2;
+      color: var(--ink-muted);
+      max-width: 600px;
+    }
 
-    /* Desktop 2-Column Grid */
-    .desktop-grid {
+    /* Overlapping Floating Alert Popup */
+    .popup-alert {
+      position: absolute;
+      right: 18px;
+      bottom: -16px;
+      width: 268px;
+      background: var(--yellow);
+      border: 3px solid var(--ink-dark);
+      box-shadow: 5px 5px 0 var(--ink-dark);
+      z-index: 5;
+    }
+    .popup-alert .titlebar { padding: 5px 8px; }
+    .popup-alert .win-title { font-size: 8.5px; }
+    .popup-body {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--vt-font);
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    /* Asymmetric Workspace Windows */
+    .windows-row {
       display: grid;
-      grid-template-columns: minmax(290px, .88fr) minmax(0, 1.12fr);
-      gap: 20px;
+      grid-template-columns: minmax(290px, .86fr) minmax(0, 1.14fr);
+      gap: 22px;
       align-items: start;
     }
-    .win-body { padding: 18px 20px; }
-    .section-note { margin: 0 0 14px; color: var(--ink-muted); font-size: 13px; }
+    .win-request { margin-top: 8px; }
+    .win-receipt { margin-top: 24px; position: relative; }
 
-    /* Scenario Buttons */
-    .scenarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .scenario {
-      background: var(--paper-card);
-      border: 2px solid var(--border);
-      color: var(--ink);
-      padding: 9px 6px;
-      font: 700 12.5px var(--mono);
-      cursor: pointer;
-      box-shadow: 2px 2px 0 var(--border);
-      transition: transform 100ms ease, box-shadow 100ms ease, background-color 120ms ease;
-    }
-    .scenario:hover { background: var(--paper-alt); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--border); }
-    .scenario:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--border); }
-    .scenario[aria-pressed="true"][data-scenario="ready"] { background: var(--ready-bg); color: var(--ready); border-color: var(--ready); }
-    .scenario[aria-pressed="true"][data-scenario="review"] { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
-    .scenario[aria-pressed="true"][data-scenario="blocked"] { background: var(--blocked-bg); color: var(--blocked); border-color: var(--blocked); }
-
-    label {
-      display: block;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-    }
-    textarea {
-      width: 100%;
-      min-height: 100px;
-      resize: vertical;
-      background: #1c1a17;
-      color: #f4efe6;
-      border: 2px solid var(--border);
-      padding: 12px;
-      font: 14px/1.45 var(--mono);
-    }
-    textarea:focus { outline: 2px solid var(--teal); outline-offset: 2px; }
-
-    .samples { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 16px; }
-    .sample {
-      background: var(--paper-card);
-      border: 1.5px solid var(--border);
-      padding: 5px 10px;
-      font: 600 12px var(--sans);
-      color: var(--ink);
-      cursor: pointer;
-      transition: background-color 110ms ease, transform 100ms ease;
-    }
-    .sample:hover { background: var(--paper-alt); transform: translateY(-1px); }
-
-    .run-btn {
-      width: 100%;
-      background: var(--brick);
-      color: #fffaf5;
-      border: 2px solid var(--border);
-      padding: 12px 16px;
-      font: 800 14px var(--mono);
-      letter-spacing: .04em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 3px 3px 0 var(--border);
-      transition: transform 100ms ease, box-shadow 100ms ease, background-color 120ms ease;
-    }
-    .run-btn:hover:not(:disabled) { background: var(--brick-dark); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border); }
-    .run-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--border); }
-    .run-btn:disabled { opacity: .65; cursor: wait; }
-
-    .scenario:focus-visible, .sample:focus-visible, .run-btn:focus-visible, summary:focus-visible {
-      outline: 2px solid var(--teal);
-      outline-offset: 2px;
-    }
-
-    .footnote {
-      margin: 12px 0 0;
-      font-size: 12px;
+    .win-pad { padding: 18px; }
+    .sub-vt {
+      margin: 0 0 12px;
+      font-family: var(--vt-font);
+      font-size: 20px;
+      line-height: 1.15;
       color: var(--ink-muted);
     }
 
-    /* Output Window */
-    .results-body { min-height: 360px; }
+    /* Chunky Pixel Scenario Buttons */
+    .scenarios {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .scenario {
+      font-family: var(--px-font);
+      font-size: 9px;
+      padding: 10px 6px;
+      background: var(--cream-alt);
+      color: var(--ink-dark);
+      border: 2px solid var(--ink-dark);
+      box-shadow: 3px 3px 0 var(--ink-dark);
+      cursor: pointer;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .scenario:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink-dark); }
+    .scenario:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink-dark); }
+    .scenario[aria-pressed="true"][data-scenario="ready"] { background: var(--aqua); }
+    .scenario[aria-pressed="true"][data-scenario="review"] { background: var(--yellow); }
+    .scenario[aria-pressed="true"][data-scenario="blocked"] { background: var(--coral); color: var(--cream); }
+
+    label {
+      display: block;
+      font-family: var(--px-font);
+      font-size: 9.5px;
+      margin: 12px 0 7px;
+      color: var(--ink-dark);
+    }
+    textarea {
+      width: 100%;
+      min-height: 98px;
+      resize: vertical;
+      background: var(--ink-dark);
+      color: var(--cream);
+      border: 3px solid var(--ink-dark);
+      padding: 11px 12px;
+      font-family: var(--vt-font);
+      font-size: 21px;
+      line-height: 1.25;
+      box-shadow: inset 3px 3px 0 #09080a;
+    }
+    textarea:focus { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+    .samples { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 16px; }
+    .sample {
+      font-family: var(--vt-font);
+      font-size: 18px;
+      background: var(--cream-alt);
+      color: var(--ink-dark);
+      border: 2px solid var(--ink-dark);
+      padding: 3px 10px;
+      box-shadow: 2px 2px 0 var(--ink-dark);
+      cursor: pointer;
+    }
+    .sample:hover { background: var(--pink); }
+    .sample:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink-dark); }
+
+    .run-btn {
+      width: 100%;
+      font-family: var(--px-font);
+      font-size: 11px;
+      background: var(--coral);
+      color: var(--cream);
+      border: 3px solid var(--ink-dark);
+      padding: 14px 12px;
+      box-shadow: 4px 4px 0 var(--ink-dark);
+      cursor: pointer;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .run-btn:hover:not(:disabled) { background: var(--coral-deep); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink-dark); }
+    .run-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink-dark); }
+    .run-btn:disabled { opacity: .65; cursor: wait; }
+
+    .scenario:focus-visible, .sample:focus-visible, .run-btn:focus-visible, summary:focus-visible, .desk-icon:focus-visible {
+      outline: 3px solid var(--aqua);
+      outline-offset: 2px;
+    }
+
+    .note-foot {
+      margin: 12px 0 0;
+      font-family: var(--vt-font);
+      font-size: 18px;
+      color: var(--ink-muted);
+    }
+
+    /* Output / Receipt Area */
+    .results-body { min-height: 350px; }
     .empty-state {
-      min-height: 310px;
+      min-height: 295px;
       display: grid;
       place-items: center;
       text-align: center;
       padding: 20px;
-      color: var(--ink-muted);
-      border: 1.5px dashed var(--border-soft);
-      background: var(--paper-card);
+      background: var(--cream-alt);
+      border: 2px dashed var(--ink-muted);
     }
-    .empty-state strong { display: block; color: var(--ink); margin-top: 10px; font-size: 15px; }
+    .empty-state strong {
+      display: block;
+      font-family: var(--px-font);
+      font-size: 11px;
+      margin: 12px 0 6px;
+    }
+    .empty-state span {
+      font-family: var(--vt-font);
+      font-size: 20px;
+      color: var(--ink-muted);
+    }
 
-    /* Pixel Hourglass Animation */
     .hourglass {
       display: inline-block;
-      animation: flipStep 1.2s steps(2, end) infinite;
+      animation: pixelFlip 1s steps(2, end) infinite;
     }
-    @keyframes flipStep {
+    @keyframes pixelFlip {
       0% { transform: rotate(0deg); }
       50% { transform: rotate(180deg); }
       100% { transform: rotate(360deg); }
     }
-    @keyframes panelIn {
+    @keyframes popIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-in { animation: panelIn 180ms ease-out; }
+    .pop-in { animation: popIn 160ms steps(4, end); }
 
     /* Verdict Banner */
-    .verdict-box {
-      border: 2px solid var(--border);
-      padding: 15px 16px;
+    .verdict-card {
+      border: 3px solid var(--ink-dark);
+      padding: 14px 16px;
       margin-bottom: 14px;
-      box-shadow: 3px 3px 0 var(--border);
+      box-shadow: 4px 4px 0 var(--ink-dark);
     }
-    .verdict-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .verdict-title { font-family: var(--mono); font-size: 22px; font-weight: 900; letter-spacing: -.02em; }
-    .verdict-tag {
-      font-family: var(--mono); font-size: 11px; font-weight: 700;
-      border: 1.5px solid currentColor; padding: 2px 7px; text-transform: uppercase;
+    .v-ready { background: var(--aqua); }
+    .v-review { background: var(--yellow); }
+    .v-blocked { background: var(--coral); color: var(--cream); }
+    .verdict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .verdict-desc { margin: 6px 0 0; font-size: 13.5px; color: var(--ink); font-weight: 500; }
-    .verdict-meta { margin-top: 5px; font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
-
-    .v-ready { background: var(--ready-bg); color: var(--ready); }
-    .v-review { background: var(--amber-bg); color: var(--amber); }
-    .v-blocked { background: var(--blocked-bg); color: var(--blocked); }
+    .verdict-title {
+      font-family: var(--px-font);
+      font-size: clamp(14px, 2vw, 18px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .verdict-chip {
+      font-family: var(--px-font);
+      font-size: 8.5px;
+      background: var(--cream);
+      color: var(--ink-dark);
+      border: 2px solid var(--ink-dark);
+      padding: 4px 7px;
+    }
+    .verdict-desc {
+      margin: 8px 0 0;
+      font-family: var(--vt-font);
+      font-size: 21px;
+      line-height: 1.15;
+    }
+    .verdict-meta {
+      margin-top: 6px;
+      font-family: var(--vt-font);
+      font-size: 17px;
+      opacity: .9;
+    }
 
     .error-box {
-      border: 2px solid var(--blocked);
-      background: var(--blocked-bg);
-      color: var(--blocked);
+      border: 3px solid var(--ink-dark);
+      background: var(--coral);
+      color: var(--cream);
       padding: 14px;
-      font-size: 13.5px;
-      font-weight: 600;
+      font-family: var(--vt-font);
+      font-size: 21px;
+      box-shadow: 4px 4px 0 var(--ink-dark);
     }
 
-    /* Checks List */
+    /* Check Cards */
     .checks { display: grid; gap: 10px; }
     .check-card {
-      background: var(--paper-card);
-      border: 1.5px solid var(--border);
-      padding: 12px 14px;
+      background: #fffaf2;
+      border: 2px solid var(--ink-dark);
+      padding: 11px 13px;
+      box-shadow: 3px 3px 0 var(--ink-dark);
     }
-    .check-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .check-name { font-weight: 800; font-size: 13.5px; }
-    .check-badges { display: flex; align-items: center; gap: 7px; }
+    .check-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .check-name {
+      font-family: var(--px-font);
+      font-size: 9.5px;
+      line-height: 1.4;
+    }
+    .check-badges { display: flex; align-items: center; gap: 6px; }
     .review-pill {
-      font-family: var(--mono); font-size: 10.5px; font-weight: 700;
-      background: var(--amber-bg); color: var(--amber);
-      border: 1px solid var(--amber); padding: 1px 6px;
+      font-family: var(--px-font);
+      font-size: 8px;
+      background: var(--pink);
+      color: var(--ink-dark);
+      border: 2px solid var(--ink-dark);
+      padding: 3px 6px;
     }
     .status-badge {
-      font-family: var(--mono); font-size: 11px; font-weight: 800;
-      padding: 2px 7px; border: 1.5px solid currentColor;
+      font-family: var(--px-font);
+      font-size: 8.5px;
+      padding: 3px 7px;
+      border: 2px solid var(--ink-dark);
     }
-    .PASS { color: var(--ready); background: var(--ready-bg); }
-    .WARN, .UNKNOWN, .SKIP { color: var(--amber); background: var(--amber-bg); }
-    .FAIL { color: var(--blocked); background: var(--blocked-bg); }
-    .check-card p { margin: 6px 0 0; font-size: 13px; color: var(--ink-muted); }
-    .check-card p b { color: var(--ink); }
+    .PASS { background: var(--aqua); color: var(--ink-dark); }
+    .WARN, .UNKNOWN, .SKIP { background: var(--yellow); color: var(--ink-dark); }
+    .FAIL { background: var(--coral); color: var(--cream); }
+    .check-card p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .check-card p b { color: var(--ink-dark); }
 
     /* Expandable Receipt */
-    .details { margin-top: 12px; border-top: 1.5px solid var(--border-soft); padding-top: 10px; }
+    .details { margin-top: 12px; border-top: 2px dashed var(--ink-muted); padding-top: 10px; }
     .details summary {
-      cursor: pointer; font-family: var(--mono); font-size: 12px;
-      font-weight: 700; color: var(--teal);
+      cursor: pointer;
+      font-family: var(--px-font);
+      font-size: 9.5px;
+      color: var(--ink-dark);
+      padding: 4px 0;
     }
     .details pre {
       margin: 8px 0 0;
-      background: #1c1a17;
-      color: #f4efe6;
-      border: 1.5px solid var(--border);
+      background: var(--ink-dark);
+      color: var(--cream);
+      border: 2px solid var(--ink-dark);
       padding: 12px;
-      font: 12px/1.45 var(--mono);
+      font: 12px/1.45 var(--body-font);
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       max-height: 270px;
       overflow: auto;
     }
 
-    /* Bottom Status Bar */
-    .statusbar {
-      margin-top: 20px;
-      background: var(--paper-alt);
-      border: 2px solid var(--border);
-      padding: 10px 14px;
+    /* Status Footer Window */
+    .taskbar {
+      margin-top: 24px;
+      background: var(--cream-alt);
+      border: 3px solid var(--ink-dark);
+      box-shadow: 4px 4px 0 var(--ink-dark);
+      padding: 9px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      font-family: var(--mono);
-      font-size: 11.5px;
+      font-family: var(--vt-font);
+      font-size: 19px;
     }
-    .statusbar a { color: var(--brick); font-weight: 700; text-decoration: none; }
-    .statusbar a:hover { text-decoration: underline; }
+    .taskbar a {
+      font-family: var(--px-font);
+      font-size: 9px;
+      color: var(--ink-dark);
+      background: var(--pink);
+      border: 2px solid var(--ink-dark);
+      padding: 5px 9px;
+      text-decoration: none;
+      box-shadow: 2px 2px 0 var(--ink-dark);
+    }
 
-    @media (max-width: 840px) {
-      .workspace { padding: 14px 12px 36px; }
-      .desktop-grid { grid-template-columns: 1fr; }
-      .status-popup { width: 100%; }
-      .results-body { min-height: 220px; }
-      .empty-state { min-height: 180px; }
+    @media (max-width: 880px) {
+      .desktop { grid-template-columns: 1fr; padding: 14px 12px 38px; }
+      .dock { display: none; }
+      .popup-alert { position: static; width: 100%; margin-top: 12px; }
+      .hero-stage { margin-bottom: 18px; }
+      .windows-row { grid-template-columns: 1fr; gap: 18px; }
+      .win-request, .win-receipt { margin-top: 0; }
+      .results-body { min-height: 240px; }
+      .empty-state { min-height: 190px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -372,113 +550,160 @@
   </style>
 </head>
 <body>
-  <nav class="menubar" aria-label="System bar">
-    <div class="menubar-left">
-      <span class="os-brand">
+  <header class="sysbar">
+    <div class="sysbar-left">
+      <span class="os-logo">
         <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
-          <rect x="2" y="0" width="5" height="1" fill="#c94a38"/>
-          <rect x="1" y="1" width="1" height="4" fill="#c94a38"/>
-          <rect x="7" y="1" width="1" height="4" fill="#c94a38"/>
-          <rect x="2" y="5" width="1" height="2" fill="#c94a38"/>
-          <rect x="6" y="5" width="1" height="2" fill="#c94a38"/>
-          <rect x="3" y="7" width="3" height="1" fill="#c94a38"/>
-          <rect x="4" y="8" width="1" height="1" fill="#c94a38"/>
-          <rect x="3" y="3" width="3" height="2" fill="#2a7878"/>
+          <rect x="2" y="0" width="5" height="1" fill="#242127"/>
+          <rect x="1" y="1" width="1" height="4" fill="#242127"/>
+          <rect x="7" y="1" width="1" height="4" fill="#242127"/>
+          <rect x="2" y="1" width="5" height="4" fill="#F4A0B8"/>
+          <rect x="2" y="5" width="5" height="2" fill="#73D5D0"/>
+          <rect x="3" y="7" width="3" height="1" fill="#242127"/>
+          <rect x="4" y="8" width="1" height="1" fill="#242127"/>
+          <rect x="3" y="2" width="1" height="2" fill="#242127"/>
+          <rect x="5" y="2" width="1" height="2" fill="#242127"/>
         </svg>
-        FlagGuard.exe
+        FLAGGUARD OS
       </span>
-      <span class="menu-pill">DEMO MODE · SIMULATED</span>
-      <span>0 External Flagsmith Calls</span>
+      <span class="demo-chip">DEMO MODE · SIMULATED</span>
+      <span class="sys-stat">0 LIVE WRITES // FLAGSMITH FIXTURES</span>
     </div>
-    <div class="menubar-right">
-      <a href="https://github.com/sadiyasyed28/FlagGuard" target="_blank" rel="noopener">GitHub Repo ↗</a>
+    <div class="sysbar-right">
+      <a href="https://github.com/sadiyasyed28/FlagGuard" target="_blank" rel="noopener">GITHUB ↗</a>
     </div>
-  </nav>
+  </header>
 
-  <main class="workspace">
-    <section class="window" aria-label="Product overview">
-      <div class="titlebar">
-        <div class="titlebar-left">
-          <span>SYSTEM://FLAGGUARD_RELEASE_SAFETY</span>
-        </div>
-        <div class="win-controls" aria-hidden="true">
-          <span class="win-box"></span>
-          <span class="win-box accent"></span>
-        </div>
-      </div>
-      <div class="intro-body">
-        <div class="intro-copy">
-          <h1>Check the flag. <span>Keep the human in charge.</span></h1>
-          <p>FlagGuard checks a feature-flag release, identifies risks, gives a verdict, and prepares a safe rollout or rollback plan.</p>
-        </div>
-        <div class="status-popup">
-          <strong>SANDBOX_STATUS: READY</strong>
-          <div>Engine: Deterministic Python</div>
-          <div>Writes: Disabled (Read-Only)</div>
-        </div>
-      </div>
-    </section>
+  <div class="desktop">
+    <aside class="dock" aria-label="Desktop shortcuts">
+      <button class="desk-icon" type="button" onclick="document.querySelector('#request').focus()">
+        <svg width="34" height="34" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="1" y="1" width="8" height="8" fill="#FFF4E5" stroke="#141216" stroke-width="1"/>
+          <rect x="1" y="1" width="8" height="2" fill="#73D5D0"/>
+          <rect x="3" y="5" width="4" height="1" fill="#242127"/>
+          <rect x="3" y="7" width="2" height="1" fill="#F06B55"/>
+        </svg>
+        <span>request</span>
+      </button>
+      <button class="desk-icon" type="button" onclick="document.querySelector('#run').click()">
+        <svg width="34" height="34" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="1" width="6" height="8" fill="#F4A0B8" stroke="#141216" stroke-width="1"/>
+          <rect x="4" y="3" width="3" height="3" fill="#F6D95C"/>
+        </svg>
+        <span>run.exe</span>
+      </button>
+      <button class="desk-icon" type="button" onclick="document.querySelector('#receipt-win').scrollIntoView({behavior:'smooth'})">
+        <svg width="34" height="34" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="1" width="6" height="8" fill="#FFF4E5" stroke="#141216" stroke-width="1"/>
+          <rect x="3" y="3" width="4" height="1" fill="#242127"/>
+          <rect x="3" y="5" width="4" height="1" fill="#73D5D0"/>
+          <rect x="3" y="7" width="3" height="1" fill="#F06B55"/>
+        </svg>
+        <span>receipt</span>
+      </button>
+    </aside>
 
-    <div class="desktop-grid">
-      <section class="window" aria-label="Demo Request">
-        <div class="titlebar">
-          <div class="titlebar-left"><span>request.cmd</span></div>
-          <div class="win-controls" aria-hidden="true">
-            <span class="win-box"></span>
-            <span class="win-box accent"></span>
+    <main>
+      <div class="hero-stage">
+        <section class="win" aria-label="FlagGuard overview">
+          <div class="titlebar">
+            <span class="win-title">WELCOME.SYS — FLAGGUARD RELEASE SAFETY</span>
+            <span class="win-btns" aria-hidden="true"><span class="win-sq"></span><span class="win-sq x"></span></span>
           </div>
-        </div>
-        <div class="win-body">
-          <p class="section-note">Select a simulated Flagsmith fixture and run a plain-English request.</p>
-          <div class="scenarios" role="group" aria-label="Demo scenario">
-            <button class="scenario" data-scenario="ready" aria-pressed="false">[✓] Ready</button>
-            <button class="scenario" data-scenario="review" aria-pressed="true">[!] Review</button>
-            <button class="scenario" data-scenario="blocked" aria-pressed="false">[×] Blocked</button>
-          </div>
-          <label for="request">Plain-English Request</label>
-          <textarea id="request" maxlength="300">Prepare checkout_v2_3 for production</textarea>
-          <div class="samples">
-            <button class="sample" data-request="Prepare checkout_v2_3 for production" data-scenario="review">Release check</button>
-            <button class="sample" data-request="Audit checkout_v2_3 in production" data-scenario="review">Audit flag</button>
-            <button class="sample" data-request="Compare development and production for checkout_v2_3" data-scenario="review">Compare envs</button>
-            <button class="sample" data-request="Prepare nonexistent_flag for production" data-scenario="blocked">Missing flag</button>
-          </div>
-          <button id="run" class="run-btn">Run safety check →</button>
-          <p class="footnote">Simulated fixture data only. Live CLI writes require explicit typed confirmation.</p>
-        </div>
-      </section>
-
-      <section class="window" aria-live="polite" aria-label="Verdict and Safety Checks">
-        <div class="titlebar">
-          <div class="titlebar-left"><span>receipt.sys</span></div>
-          <div class="win-controls" aria-hidden="true">
-            <span class="win-box"></span>
-            <span class="win-box accent"></span>
-          </div>
-        </div>
-        <div class="win-body results-body">
-          <div id="output" class="empty-state">
-            <div>
-              <svg width="28" height="28" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
-                <rect x="2" y="0" width="3" height="1" fill="#2a7878"/>
-                <rect x="1" y="1" width="1" height="4" fill="#2a7878"/>
-                <rect x="5" y="1" width="1" height="4" fill="#2a7878"/>
-                <rect x="2" y="5" width="3" height="1" fill="#2a7878"/>
-                <rect x="3" y="2" width="1" height="2" fill="#c94a38"/>
+          <div class="hero-body">
+            <div class="mascot-frame" aria-hidden="true">
+              <svg width="56" height="56" viewBox="0 0 14 14" shape-rendering="crispEdges">
+                <rect x="3" y="1" width="8" height="1" fill="#FFF4E5"/>
+                <rect x="2" y="2" width="10" height="7" fill="#F4A0B8"/>
+                <rect x="3" y="9" width="8" height="2" fill="#F4A0B8"/>
+                <rect x="5" y="11" width="4" height="2" fill="#73D5D0"/>
+                <rect x="6" y="13" width="2" height="1" fill="#73D5D0"/>
+                <rect x="4" y="4" width="2" height="2" fill="#242127"/>
+                <rect x="8" y="4" width="2" height="2" fill="#242127"/>
+                <rect x="4" y="4" width="1" height="1" fill="#FFF4E5"/>
+                <rect x="8" y="4" width="1" height="1" fill="#FFF4E5"/>
+                <rect x="5" y="7" width="4" height="2" fill="#FFF4E5"/>
+                <rect x="7" y="7" width="2" height="2" fill="#F06B55"/>
               </svg>
-              <strong>Awaiting release check</strong>
-              <span>Choose a scenario and click Run safety check to inspect the evidence and receipt.</span>
+            </div>
+            <div class="hero-copy">
+              <h1>CHECK THE FLAG. <span>KEEP THE HUMAN IN CHARGE.</span></h1>
+              <p>FlagGuard checks a feature-flag release, identifies risks, gives a verdict, and prepares a safe rollout or rollback plan.</p>
             </div>
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
 
-    <footer class="statusbar">
-      <span>FLAGGUARD // TOGGLE WARS (WEMAKEDEVS × FLAGSMITH) · SIMULATED READ-ONLY SANDBOX</span>
-      <a href="https://github.com/sadiyasyed28/FlagGuard" target="_blank" rel="noopener">View Source on GitHub ↗</a>
-    </footer>
-  </main>
+        <aside class="popup-alert" aria-label="Sandbox safety notice">
+          <div class="titlebar yellow">
+            <span class="win-title">ALERT.SYS</span>
+            <span class="win-btns" aria-hidden="true"><span class="win-sq x"></span></span>
+          </div>
+          <div class="popup-body">
+            <svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="3" y="0" width="2" height="1" fill="#242127"/>
+              <rect x="2" y="1" width="4" height="2" fill="#F06B55"/>
+              <rect x="1" y="3" width="6" height="4" fill="#F06B55"/>
+              <rect x="0" y="7" width="8" height="1" fill="#242127"/>
+              <rect x="3" y="2" width="2" height="3" fill="#FFF4E5"/>
+              <rect x="3" y="6" width="2" height="1" fill="#FFF4E5"/>
+            </svg>
+            <span>Simulated Flagsmith fixtures only. Read-only mode active.</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="windows-row">
+        <section class="win win-request" aria-label="Demo request window">
+          <div class="titlebar aqua">
+            <span class="win-title">REQUEST.CMD</span>
+            <span class="win-btns" aria-hidden="true"><span class="win-sq"></span><span class="win-sq x"></span></span>
+          </div>
+          <div class="win-pad">
+            <p class="sub-vt">Pick a simulated Flagsmith fixture and run a plain-English request.</p>
+            <div class="scenarios" role="group" aria-label="Demo scenario">
+              <button class="scenario" data-scenario="ready" aria-pressed="false">[✓] READY</button>
+              <button class="scenario" data-scenario="review" aria-pressed="true">[!] REVIEW</button>
+              <button class="scenario" data-scenario="blocked" aria-pressed="false">[×] BLOCKED</button>
+            </div>
+            <label for="request">RELEASE REQUEST</label>
+            <textarea id="request" maxlength="300">Prepare checkout_v2_3 for production</textarea>
+            <div class="samples">
+              <button class="sample" data-request="Prepare checkout_v2_3 for production" data-scenario="review">Release check</button>
+              <button class="sample" data-request="Audit checkout_v2_3 in production" data-scenario="review">Audit flag</button>
+              <button class="sample" data-request="Compare development and production for checkout_v2_3" data-scenario="review">Compare envs</button>
+              <button class="sample" data-request="Prepare nonexistent_flag for production" data-scenario="blocked">Missing flag</button>
+            </div>
+            <button id="run" class="run-btn">RUN SAFETY CHECK ►</button>
+            <p class="note-foot">No Flagsmith API keys or live writes. CLI writes require typed approval.</p>
+          </div>
+        </section>
+
+        <section id="receipt-win" class="win win-receipt" aria-live="polite" aria-label="Verdict and safety checks window">
+          <div class="titlebar">
+            <span class="win-title">RECEIPT.SYS — VERDICT &amp; EVIDENCE</span>
+            <span class="win-btns" aria-hidden="true"><span class="win-sq"></span><span class="win-sq x"></span></span>
+          </div>
+          <div class="win-pad results-body">
+            <div id="output" class="empty-state">
+              <div>
+                <svg width="32" height="32" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="1" y="1" width="6" height="6" fill="#F4A0B8" stroke="#141216" stroke-width="1"/>
+                  <rect x="3" y="3" width="2" height="2" fill="#242127"/>
+                </svg>
+                <strong>SYSTEM IDLE</strong>
+                <span>Click RUN SAFETY CHECK to inspect FlagGuard's deterministic verdict.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="taskbar">
+        <span>FLAGGUARD OS // TOGGLE WARS (WEMAKEDEVS × FLAGSMITH) · SIMULATED SANDBOX</span>
+        <a href="https://github.com/sadiyasyed28/FlagGuard" target="_blank" rel="noopener">SOURCE CODE ↗</a>
+      </footer>
+    </main>
+  </div>
 
   <script>
     const output = document.querySelector("#output");
@@ -514,6 +739,16 @@
       return value === "READY" ? "v-ready" : value === "BLOCKED" ? "v-blocked" : "v-review";
     }
 
+    function verdictIcon(value) {
+      if (value === "READY") {
+        return '<svg width="20" height="20" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="1" height="1" fill="#141216"/><rect x="2" y="5" width="1" height="1" fill="#141216"/><rect x="3" y="6" width="1" height="1" fill="#141216"/><rect x="4" y="4" width="1" height="2" fill="#141216"/><rect x="5" y="2" width="1" height="2" fill="#141216"/><rect x="6" y="1" width="1" height="1" fill="#141216"/></svg>';
+      }
+      if (value === "BLOCKED") {
+        return '<svg width="20" height="20" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="2" fill="#FFF4E5"/><rect x="5" y="1" width="2" height="2" fill="#FFF4E5"/><rect x="3" y="3" width="2" height="2" fill="#FFF4E5"/><rect x="1" y="5" width="2" height="2" fill="#FFF4E5"/><rect x="5" y="5" width="2" height="2" fill="#FFF4E5"/></svg>';
+      }
+      return '<svg width="20" height="20" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="2" height="4" fill="#141216"/><rect x="3" y="6" width="2" height="1" fill="#141216"/></svg>';
+    }
+
     function verdictMeaning(value) {
       if (value === "READY") {
         return "All required checks passed. Safe to proceed with explicit human confirmation.";
@@ -528,40 +763,40 @@
       output.className = "empty-state";
       output.innerHTML =
         "<div>" +
-        '<svg class="hourglass" width="24" height="24" viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true">' +
-        '<rect x="0" y="0" width="6" height="1" fill="#1a1816"/>' +
-        '<rect x="1" y="1" width="4" height="2" fill="#c94a38"/>' +
-        '<rect x="2" y="3" width="2" height="2" fill="#2a7878"/>' +
-        '<rect x="1" y="5" width="4" height="2" fill="#c94a38"/>' +
-        '<rect x="0" y="7" width="6" height="1" fill="#1a1816"/>' +
+        '<svg class="hourglass" width="28" height="28" viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<rect x="0" y="0" width="6" height="1" fill="#141216"/>' +
+        '<rect x="1" y="1" width="4" height="2" fill="#F06B55"/>' +
+        '<rect x="2" y="3" width="2" height="2" fill="#73D5D0"/>' +
+        '<rect x="1" y="5" width="4" height="2" fill="#F4A0B8"/>' +
+        '<rect x="0" y="7" width="6" height="1" fill="#141216"/>' +
         "</svg>" +
-        "<strong>Checking simulated fixture…</strong>" +
+        "<strong>CHECKING FIXTURE...</strong>" +
         "<span>Running deterministic checks and building receipt.</span>" +
         "</div>";
     }
 
     function render(data) {
-      output.className = "animate-in";
+      output.className = "pop-in";
       if (data.needs_clarification) {
         output.innerHTML =
-          '<div class="verdict-box v-review">' +
-          '<div class="verdict-head"><span class="verdict-title">CLARIFICATION NEEDED</span><span class="verdict-tag">0 Calls</span></div>' +
+          '<div class="verdict-card v-review">' +
+          '<div class="verdict-top"><span class="verdict-title">CLARIFICATION NEEDED</span><span class="verdict-chip">0 CALLS</span></div>' +
           '<p class="verdict-desc">' + esc(data.clarification_question) + "</p></div>";
         return;
       }
 
       const verdict = data.verdict?.verdict ?? "REVIEW REQUIRED";
       let html =
-        '<div class="verdict-box ' + verdictClass(verdict) + '">' +
-        '<div class="verdict-head"><span class="verdict-title">' + esc(verdict) + "</span>" +
-        '<span class="verdict-tag">Fixture: ' + esc(data.scenario.toUpperCase()) + "</span></div>" +
+        '<div class="verdict-card ' + verdictClass(verdict) + '">' +
+        '<div class="verdict-top"><span class="verdict-title">' + verdictIcon(verdict) + esc(verdict) + "</span>" +
+        '<span class="verdict-chip">FIXTURE: ' + esc(data.scenario.toUpperCase()) + "</span></div>" +
         '<p class="verdict-desc">' + esc(verdictMeaning(verdict)) + "</p>" +
         '<div class="verdict-meta">' + esc(data.project) + " · 0 external Flagsmith calls</div>" +
         '</div><div class="checks">';
 
       for (const check of data.checks || []) {
         const reviewBadge = check.human_review_required
-          ? '<span class="review-pill">Review required</span>'
+          ? '<span class="review-pill">REVIEW REQ</span>'
           : "";
         html +=
           '<article class="check-card">' +
@@ -577,13 +812,13 @@
 
       if (data.proposal) {
         html +=
-          '<details class="details"><summary>Proposed action, rollout &amp; rollback plan (simulated, not executed)</summary><pre>' +
+          '<details class="details"><summary>PROPOSED ACTION, ROLLOUT &amp; ROLLBACK PLAN (SIMULATED)</summary><pre>' +
           esc(JSON.stringify({ proposal: data.proposal, rollout: data.rollout, rollback: data.rollback }, null, 2)) +
           "</pre></details>";
       }
 
       html +=
-        '<details class="details"><summary>Release Safety Receipt · JSON</summary><pre>' +
+        '<details class="details"><summary>RELEASE SAFETY RECEIPT · JSON</summary><pre>' +
         esc(JSON.stringify(data.receipt, null, 2)) +
         "</pre></details>";
 
@@ -592,7 +827,7 @@
 
     runButton.addEventListener("click", async () => {
       runButton.disabled = true;
-      runButton.textContent = "Checking…";
+      runButton.textContent = "CHECKING...";
       showLoading();
       try {
         const response = await fetch("/api/demo/run", {
@@ -604,11 +839,11 @@
         if (!response.ok) throw new Error(data.detail || "Request failed");
         render(data);
       } catch (error) {
-        output.className = "animate-in";
-        output.innerHTML = '<div class="error-box"><b>Demo error:</b> ' + esc(error.message) + "</div>";
+        output.className = "pop-in";
+        output.innerHTML = '<div class="error-box"><b>DEMO ERROR:</b> ' + esc(error.message) + "</div>";
       } finally {
         runButton.disabled = false;
-        runButton.textContent = "Run safety check →";
+        runButton.textContent = "RUN SAFETY CHECK ►";
       }
     });
   </script>
