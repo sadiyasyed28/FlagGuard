@@ -6,7 +6,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flagsmith](https://img.shields.io/badge/Powered%20by-Flagsmith-6C47FF)](https://www.flagsmith.com/)
-[![Tests](https://img.shields.io/badge/Tests-39%20passed-brightgreen)](#-quality-checks)
+[![Tests](https://img.shields.io/badge/Tests-48%20passed-brightgreen)](#-quality-checks--honest-limitations)
 [![License](https://img.shields.io/badge/License-see%20repository-lightgrey)](#)
 
 **FlagGuard was built for Toggle Wars (WeMakeDevs × Flagsmith)**, with a focus on **Track 02: AI Agents & Feature Flags** and **Track 04: Flagsmith Agent Skills**.
@@ -43,7 +43,7 @@ FlagGuard gathers the relevant Flagsmith facts, runs its checks, gives you a ver
 - [Demo walkthrough](#-the-demo-watch-the-guard-work)
 - [Agent Skill](#-track-04-the-skill-that-travels)
 - [Token measurement](#-less-noise-more-signal)
-- [Project journey](#-the-build-journey)
+- [Project milestones](#-project-milestones)
 - [Tests and limitations](#-quality-checks--honest-limitations)
 
 </details>
@@ -305,19 +305,24 @@ Flagsmith CLI supports filtered output. FlagGuard measured the difference on the
 
 These are **character-based token estimates** (`ceil(characters / 4)`), not actual hosted-model billing tokens. The deterministic CLI workflow does not call a hosted LLM, so actual provider token usage is not claimed.
 
-Details: [filtered vs. unfiltered](examples/filtered_vs_unfiltered.md) · [measurement JSON](examples/token_measurement.json) · [3-trial benchmark](examples/benchmark_results.json) (reduces user commands from 5 to 1; median 14.659s vs. 5.833s for a zero-think-time 5-command script)
+Details: [filtered vs. unfiltered](examples/filtered_vs_unfiltered.md) · [measurement JSON](examples/token_measurement.json) · [3-trial benchmark](examples/benchmark_results.json)
+
+**Benchmark summary (3 paired read-only trials on `FlagGuard Demo`, `checkout_v2_3`):**
+- **User commands:** Reduced from **5** CLI/API commands to **1** FlagGuard command (`-4` commands).
+- **Elapsed time:** FlagGuard was **slower** than the zero-think-time scripted 5-command baseline (**14.659s** median vs. **5.833s** median; `-8.826s` / `-151.31%`), because FlagGuard runs uncached internal environment/feature lookups per read plus Python/Rich startup and audit JSON writing.
+- **Limitations:** 3 scripted trials are not statistically significant, exclude human think/typing time, and involve no hosted LLM calls. See [benchmark methodology](docs/benchmark_methodology.md).
 
 ---
 
-## 🏗️ The build journey
+## 🏗️ Project Milestones
 
-| Phase | What we built | Status |
+| Milestone | Summary | Evidence |
 |---|---|---|
-| 1 | Repository, environment, Flagsmith setup, verified command matrix | ✅ Complete |
-| 2 | Client, parser, checks, verdict engine, unit tests | ✅ Complete |
-| 3 | Planner, approval gate, execution, audit, CLI | ✅ Complete |
-| 4 | Token measurement and Track 04 Agent Skill | ✅ Complete |
-| 5 | Demo docs, rehearsal, submission checklist, final verification | ✅ Complete |
+| **Foundation & Flagsmith Spike** | Repo setup, `.venv`, Flagsmith CLI `v2.0.0`, verified command matrix, `FlagGuard Demo` | [verified_command_matrix.md](docs/verified_command_matrix.md) |
+| **Core Safety Engine** | Request parser, CLI/API client, 3 deterministic checks, plain-Python verdict engine | `flagguard/` & `tests/` |
+| **Controlled Execution & Audit** | Rollout/rollback planner, typed `<flag> <environment>` approval gate, read-back verification, redacted JSON audit + Release Safety Receipt | [sample_receipt.md](examples/sample_receipt.md) |
+| **Actionable Risk & Benchmark** | Severity-grouped CLI/audit findings (`Why it matters`), 3-trial honest developer benchmark, character-based payload token estimate | [benchmark_results.json](examples/benchmark_results.json) |
+| **Agent Skill & Reproducibility** | Track 04 `SKILL.md` validated in Antigravity, clean-clone setup verification, demo script & submission checklist | [SKILL.md](skills/flagguard-release-safety/SKILL.md) |
 
 The code and documentation are pushed to the repository. Recording/uploading the final video and completing the external hackathon submission are separate actions.
 
@@ -331,7 +336,7 @@ Run the offline test suite:
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-**48 tests passed in the latest validation.** Unit tests use mocked Flagsmith responses; live CLI checks were also rehearsed against the disposable demo project.
+**48 tests passed in the latest validation.** Unit tests use mocked Flagsmith responses (and run automatically on pushes/PRs to `main` via [CI](.github/workflows/ci.yml)); live CLI checks and a fresh-clone setup were also validated against the disposable demo project ([clean setup report](docs/clean_setup_validation.md)).
 
 A few honest limitations:
 
