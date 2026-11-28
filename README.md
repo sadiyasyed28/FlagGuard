@@ -6,7 +6,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flagsmith](https://img.shields.io/badge/Powered%20by-Flagsmith-6C47FF)](https://www.flagsmith.com/)
-[![Tests](https://img.shields.io/badge/Tests-48%20passed-brightgreen)](#-quality-checks--honest-limitations)
+[![Tests](https://img.shields.io/badge/Tests-56%20passed-brightgreen)](#-quality-checks--honest-limitations)
 [![License](https://img.shields.io/badge/License-see%20repository-lightgrey)](#)
 
 **FlagGuard was built for Toggle Wars (WeMakeDevs × Flagsmith)**, with a focus on **Track 02: AI Agents & Feature Flags** and **Track 04: Flagsmith Agent Skills**.
@@ -339,7 +339,7 @@ Run the offline test suite:
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-**48 tests passed in the latest validation.** Unit tests use mocked Flagsmith responses (and run automatically on pushes/PRs to `main` via [CI](.github/workflows/ci.yml)); live CLI checks and a fresh-clone setup were also validated against the disposable demo project ([clean setup report](docs/clean_setup_validation.md)).
+**56 tests passed in the latest local validation.** Unit tests use mocked Flagsmith responses (and run automatically on pushes/PRs to `main` via [CI](.github/workflows/ci.yml)); live CLI checks and a fresh-clone setup were also validated against the disposable demo project ([clean setup report](docs/clean_setup_validation.md)).
 
 A few honest limitations:
 
