@@ -4,7 +4,7 @@
 
 FlagGuard checks release risk in Flagsmith, explains the evidence, and prepares rollout and rollback plans.
 
-**[Live product demo](https://flagguard-blzi.onrender.com)**
+**[Live Demo — FlagGuard website](https://flagguard-blzi.onrender.com)**
 
 <sub>Simulated fixtures · Read-only · No live Flagsmith requests or flag changes</sub>
 
