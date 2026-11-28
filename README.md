@@ -37,7 +37,8 @@ FlagGuard gathers the relevant Flagsmith facts, runs its checks, gives you a ver
 <details>
 <summary>Click to explore this README</summary>
 
-- [Live demo](#-live-demo)\n- [The problem](#-the-problem-the-release-button-is-too-easy-to-press)
+- [Live demo](#-live-demo)
+- [The problem](#-the-problem-the-release-button-is-too-easy-to-press)
 - [How the workflow works](#-how-the-workflow-works)
 - [Verdict game](#-the-verdict-game)
 - [Safety rules](#-safety-is-the-feature)
@@ -53,7 +54,15 @@ FlagGuard gathers the relevant Flagsmith facts, runs its checks, gives you a ver
 
 ---
 
-## 🌐 Live demo\n\n**[Open FlagGuard](https://flagguard-blzi.onrender.com)**\n\nTry the Ready, Review, and Blocked scenarios in the browser. The public demo uses simulated Flagsmith fixtures: it makes no external Flagsmith requests and cannot change flags. The free Render instance may take around a minute to wake after inactivity.\n\n## 🚨 The problem: the release button is too easy to press
+## 🌐 Live demo
+
+**[Open FlagGuard](https://flagguard-blzi.onrender.com)** · [GitHub repository](https://github.com/sadiyasyed28/FlagGuard)
+
+*Simulated, read-only demo — no live Flagsmith calls or flag changes. Render may take a moment to wake.*
+
+---
+
+## 🚨 The problem: the release button is too easy to press
 
 Feature flags are powerful. They let teams switch features on or off without redeploying an application.
 
