@@ -54,6 +54,12 @@ FlagGuard turns that investigation into one repeatable workflow. Instead of manu
 - **Read-back verification** — after an approved write, FlagGuard retrieves the state again and checks whether it matches the expected result.
 - **Safe receipts** — structured audit output records the decision and action status with secret redaction.
 
+## Demo video
+
+Watch the short walkthrough of FlagGuard:
+
+**[▶ Watch the FlagGuard demo on YouTube](https://youtube.com/shorts/wTDoRSlSG04)**
+
 ## See it in action
 
 The public website is the fastest way to explore the experience:
