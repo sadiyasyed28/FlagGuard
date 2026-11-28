@@ -724,30 +724,30 @@
     <div class="steps-grid">
       <article class="story-card">
         <span class="story-tag tag-pink">01 · INSPECT</span>
-        <h3>CHECK REAL STATE</h3>
-        <p>Reads target flag existence, enabled state, value, multivariate weights, and experiment status.</p>
+        <h3>READ FLAG STATE</h3>
+        <p>Reads whether the flag exists, its enabled state, value, variant weights, and any active experiment — in the target environment.</p>
       </article>
       <article class="story-card">
         <span class="story-tag tag-yellow">02 · VERIFY</span>
         <h3>DETERMINISTIC VERDICT</h3>
-        <p>Plain-Python rules classify every run as READY, REVIEW REQUIRED, or BLOCKED with exact evidence.</p>
+        <p>Plain Python rules — no LLM — evaluate every check and return READY, REVIEW REQUIRED, or BLOCKED with exact evidence.</p>
       </article>
       <article class="story-card">
         <span class="story-tag tag-aqua">03 · RECEIPT</span>
-        <h3>ROLLBACK &amp; AUDIT</h3>
-        <p>Builds a rollout + rollback plan and outputs a redacted Release Safety Receipt JSON.</p>
+        <h3>PLAN &amp; AUDIT TRAIL</h3>
+        <p>Generates a rollout and rollback plan, then writes a redacted Release Safety Receipt you can store or share.</p>
       </article>
     </div>
 
     <div id="gate" class="sec-head">
-      <h2>INTERACTIVE RELEASE-CHECK SANDBOX</h2>
-      <p>Test READY, REVIEW REQUIRED, and BLOCKED against simulated Flagsmith fixtures.</p>
+      <h2>TRY THE RELEASE SAFETY CHECK</h2>
+      <p>Pick a simulated scenario, describe your release in plain English, and see the verdict with full evidence.</p>
     </div>
 
     <div class="gate-grid">
       <section class="gate-panel" aria-label="Release request builder">
         <h3 class="panel-label">1. CHOOSE SCENARIO &amp; REQUEST</h3>
-        <p class="panel-sub">Scenario selection provides simulated environment data. The request determines which checks run and the final verdict.</p>
+        <p class="panel-sub">The scenario sets the simulated flag data. Your request determines which checks run and what the verdict will be.</p>
 
         <div class="scenarios" role="group" aria-label="Demo scenario">
           <button class="scenario" data-scenario="ready" aria-pressed="false">[✓] READY</button>
@@ -755,23 +755,23 @@
           <button class="scenario" data-scenario="blocked" aria-pressed="false">[×] BLOCKED</button>
         </div>
 
-        <label for="request">RELEASE REQUEST</label>
+        <label for="request">DESCRIBE YOUR RELEASE</label>
         <textarea id="request" maxlength="300">Prepare checkout_v2_3 for production</textarea>
 
         <div class="samples">
-          <button class="sample" data-request="Prepare checkout_v2_3 for production" data-scenario="review">Release check</button>
+          <button class="sample" data-request="Prepare checkout_v2_3 for production" data-scenario="review">Prepare release</button>
           <button class="sample" data-request="Audit checkout_v2_3 in production" data-scenario="review">Audit flag</button>
-          <button class="sample" data-request="Compare development and production for checkout_v2_3" data-scenario="review">Compare envs</button>
+          <button class="sample" data-request="Compare development and production for checkout_v2_3" data-scenario="review">Compare environments</button>
           <button class="sample" data-request="Prepare nonexistent_flag for production" data-scenario="blocked">Missing flag</button>
         </div>
 
         <button id="run" class="run-btn">RUN SAFETY CHECK ►</button>
-        <p class="safe-note">Simulated fixture data only · 0 external Flagsmith requests · CLI writes require typed confirmation.</p>
+        <p class="safe-note">Uses simulated fixture data only · No external Flagsmith calls · No flags are changed.</p>
       </section>
 
       <section class="gate-panel results-panel" aria-live="polite" aria-label="Verdict and evidence">
         <h3 class="panel-label">2. VERDICT &amp; SAFETY RECEIPT</h3>
-        <p class="panel-sub">Live deterministic evaluation returned by the FlagGuard backend.</p>
+        <p class="panel-sub">The verdict and evidence below come directly from the FlagGuard safety engine — not from an AI guess.</p>
         <div id="output" class="empty-state">
           <div>
             <svg width="34" height="34" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
@@ -780,8 +780,8 @@
               <rect x="2" y="5" width="5" height="2" fill="#f5d76e"/>
               <rect x="4" y="7" width="1" height="1" fill="#1a122e"/>
             </svg>
-            <strong>GATE READY</strong>
-            <span>Click RUN SAFETY CHECK to inspect FlagGuard's verdict and evidence.</span>
+            <strong>AWAITING REQUEST</strong>
+            <span>Click Run Safety Check to see the verdict and evidence for your request.</span>
           </div>
         </div>
       </section>
@@ -844,12 +844,12 @@
 
     function verdictMeaning(value) {
       if (value === "READY") {
-        return "All required checks passed. Safe to proceed with explicit human confirmation.";
+        return "All required checks passed. You can proceed — but a human must confirm before any change is made.";
       }
       if (value === "BLOCKED") {
-        return "Critical failure detected. Workflow stopped early to prevent an unsafe release.";
+        return "A critical check failed. The workflow stopped early to prevent an unsafe release. Review the finding below before continuing.";
       }
-      return "Drift, missing experiment data, or conditions require human review before shipping.";
+      return "One or more checks found drift, missing experiment data, or unmet conditions. A human should review the evidence before shipping.";
     }
 
     function showLoading() {
@@ -863,8 +863,8 @@
         '<rect x="3" y="2" width="1" height="2" fill="#1a122e"/>' +
         '<rect x="5" y="2" width="1" height="2" fill="#1a122e"/>' +
         "</svg>" +
-        "<strong>CHECKING FIXTURE...</strong>" +
-        "<span>Running deterministic checks and building Release Safety Receipt.</span>" +
+        "<strong>RUNNING CHECKS...</strong>" +
+        "<span>Evaluating flag state, environment parity, and experiment data.</span>" +
         "</div>";
     }
 
@@ -883,12 +883,12 @@
       output.className = "pop-in";
       output.innerHTML =
         '<div class="verdict-card v-review">' +
-        '<div class="verdict-top"><span class="verdict-title">CLARIFICATION NEEDED</span><span class="verdict-chip">0 CALLS</span></div>' +
+        '<div class="verdict-top"><span class="verdict-title">REQUEST NOT RECOGNISED</span><span class="verdict-chip">0 CALLS MADE</span></div>' +
         '<p class="verdict-desc">' + esc(question) + "</p>" +
         '<div class="clarify-box">' +
-        '<p class="clarify-label">CLICK AN EXAMPLE TO RUN IT:</p>' +
+        '<p class="clarify-label">TRY ONE OF THESE EXAMPLES:</p>' +
         '<div class="clarify-examples">' + buttons + "</div>" +
-        '<div class="clarify-actions"><button type="button" class="retry-btn" id="retry-focus">EDIT REQUEST</button></div>' +
+        '<div class="clarify-actions"><button type="button" class="retry-btn" id="retry-focus">EDIT MY REQUEST</button></div>' +
         "</div></div>";
 
       output.querySelectorAll(".clarify-btn").forEach((btn) => {
@@ -935,7 +935,7 @@
 
       for (const check of data.checks || []) {
         const reviewBadge = check.human_review_required
-          ? '<span class="review-pill">REVIEW REQ</span>'
+          ? '<span class="review-pill">NEEDS REVIEW</span>'
           : "";
         html +=
           '<article class="check-card">' +
@@ -943,21 +943,21 @@
           '<div class="check-badges">' + reviewBadge + '<span class="status-badge ' + esc(check.status) + '">' + esc(check.status) + "</span></div></div>" +
           "<p>" + esc(check.explanation) + "</p>";
         if (check.why_it_matters) {
-          html += "<p><b>Why it matters:</b> " + esc(check.why_it_matters) + "</p>";
+          html += "<p><b>Why this matters:</b> " + esc(check.why_it_matters) + "</p>";
         }
-        html += "<p><b>Next:</b> " + esc(check.recommended_action) + "</p></article>";
+        html += "<p><b>Recommended action:</b> " + esc(check.recommended_action) + "</p></article>";
       }
       html += "</div>";
 
       if (data.proposal) {
         html +=
-          '<details class="details"><summary>PROPOSED ACTION, ROLLOUT &amp; ROLLBACK PLAN (SIMULATED)</summary><pre>' +
+          '<details class="details"><summary>PROPOSED ROLLOUT &amp; ROLLBACK PLAN (SIMULATED · NOT APPLIED)</summary><pre>' +
           esc(JSON.stringify({ proposal: data.proposal, rollout: data.rollout, rollback: data.rollback }, null, 2)) +
           "</pre></details>";
       }
 
       html +=
-        '<details class="details"><summary>RELEASE SAFETY RECEIPT · JSON</summary><pre>' +
+        '<details class="details"><summary>RELEASE SAFETY RECEIPT · FULL JSON RECORD</summary><pre>' +
         esc(JSON.stringify(data.receipt, null, 2)) +
         "</pre></details>";
 
