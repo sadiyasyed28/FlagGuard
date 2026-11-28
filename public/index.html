@@ -594,6 +594,95 @@
       color: var(--lavender-muted);
     }
 
+    /* Judge-friendly typography: keep the pixel-art look, soften only the review text. */
+    .results-panel {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .results-panel .panel-label {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .02em;
+    }
+    .results-panel .panel-sub {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .results-panel .empty-state strong {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .02em;
+    }
+    .results-panel .empty-state span {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .results-panel .verdict-title {
+      font-family: var(--mono);
+      font-size: clamp(15px, 2vw, 18px);
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+    .results-panel .verdict-chip,
+    .results-panel .review-pill,
+    .results-panel .status-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .results-panel .verdict-desc {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    .results-panel .verdict-meta {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .results-panel .check-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .results-panel .check-card p {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .results-panel .details summary {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+    .results-panel .details pre {
+      font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .results-panel .clarify-label,
+    .results-panel .retry-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .results-panel .clarify-btn,
+    .results-panel .error-box,
+    .results-panel .verdict-desc,
+    .results-panel .safe-note {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .results-panel .clarify-btn {
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .results-panel .error-box {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
     @media (max-width: 860px) {
       .steps-grid { grid-template-columns: 1fr; }
       .gate-grid { grid-template-columns: 1fr; }
