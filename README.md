@@ -1,79 +1,80 @@
-# FlagGuard
-### Safer feature-flag releases, with a human in control.
+# 🛡️ FlagGuard
 
-FlagGuard helps developers check release risk before changing a feature flag. It gathers relevant flag data, runs deterministic checks, explains the evidence, and prepares a rollout and rollback plan.
+### Release with evidence. Keep humans in control.
 
-**[Try the live demo](https://flagguard-blzi.onrender.com)**  
-*Simulated and read-only: no live Flagsmith requests or flag changes.*
+FlagGuard is a release-safety assistant for Flagsmith feature flags. It checks the state behind a release, highlights risk, and gives you a decision you can explain—not just a green light.
 
-## What problem does it solve?
+> **The release gate:** inspect → verify → decide → plan
 
-A release can go wrong when environments drift, a flag is missing, experiment evidence is incomplete, or rollback is unclear. FlagGuard brings those checks into one repeatable workflow.
+**[▶ Open the interactive demo](https://flagguard-blzi.onrender.com)**
 
-## How it works
+<sub>Public demo · Simulated fixtures · Read-only · No live Flagsmith calls or flag changes</sub>
 
-1. Describe a release task in plain English.
-2. FlagGuard identifies the operation and required checks.
-3. It reads the relevant state and evaluates the evidence.
-4. It returns a verdict and recommended action.
-5. It prepares a rollout/rollback plan and a redacted Release Safety Receipt.
+## Why FlagGuard?
 
-| Verdict | Meaning |
+Feature-flag releases can get messy when environments drift, a flag is missing, experiment evidence is thin, or rollback is unclear. FlagGuard turns those checks into one repeatable workflow.
+
+## From request to release decision
+
+1. **Ask naturally** — describe the flag and target environment.
+2. **Inspect** — retrieve the relevant state and evidence.
+3. **Evaluate** — run deterministic checks against the release.
+4. **Decide** — receive a verdict with the reasons behind it.
+5. **Prepare** — get a rollout plan, rollback plan, and redacted Release Safety Receipt.
+
+### The three verdicts
+
+| Verdict | What it means |
 |---|---|
-| **READY** | Required checks passed with the available evidence. |
-| **REVIEW REQUIRED** | Evidence is incomplete, unknown, or needs human review. |
-| **BLOCKED** | A critical check failed; stop and investigate. |
+| 🟢 **READY** | Required checks passed with the available evidence. |
+| 🟡 **REVIEW REQUIRED** | Evidence is incomplete, unknown, or needs a human decision. |
+| 🔴 **BLOCKED** | A critical check failed. Stop and investigate. |
 
-The verdict engine is deterministic Python logic. It does not use an LLM to invent a safety score.
+FlagGuard's verdict engine is deterministic Python logic. An LLM does not invent a safety score.
 
-## Flagsmith + hackathon tracks
+## Built around Flagsmith
 
-- **Track 2 — AI Agents & Feature Flags:** an agent-style workflow for interpreting release requests, selecting relevant checks, and presenting evidence and next steps.
-- **Track 4 — Flagsmith Agent Skills:** a reusable [FlagGuard Release Safety Skill](skills/flagguard-release-safety/SKILL.md) with the CLI workflow, safety rules, and verification steps.
+- **Track 2 · AI Agents & Feature Flags** — interpret release requests, select checks, and present evidence and next steps.
+- **Track 4 · Flagsmith Agent Skills** — package the workflow as a reusable [Release Safety Skill](skills/flagguard-release-safety/SKILL.md).
 
-The real CLI workflow reads a Flagsmith account and supports read-only checks by default. Production-impacting actions require explicit opt-in and typed confirmation, followed by read-back verification. For a safe, reproducible judge walkthrough, see [Real Flagsmith walkthrough](docs/judge_walkthrough.md). The public web demo is a separate simulated fixture experience.
+The **real CLI workflow** reads your Flagsmith account and is read-only by default. A write requires explicit opt-in and typed human confirmation, then read-back verification. Follow the [judge walkthrough](docs/judge_walkthrough.md) to see this safely.
 
-## Technical overview
+The browser demo is intentionally separate: it uses fixtures so judges can explore the verdicts without connecting credentials or changing flags.
 
-- **Python:** request parsing, workflow orchestration, deterministic checks and verdicts.
-- **Flagsmith CLI / API paths:** retrieve flag and environment data; controlled write path for explicitly approved CLI runs.
-- **FastAPI:** serves the simulated web demo.
-- **JSON receipt:** records verdict, evidence, and action status with secret redaction.
-- **Agent Skill:** packages the workflow for compatible coding agents.
+## Under the hood
 
-## Demo video
+| Component | Role |
+|---|---|
+| Python workflow | Parse requests, orchestrate checks, calculate verdicts |
+| Flagsmith CLI / API | Retrieve flag and environment data; controlled approved-write path |
+| FastAPI | Serve the fixture-based browser demo |
+| Release Safety Receipt | Record verdict, evidence, and action status with secret redaction |
+| Agent Skill | Make the workflow reusable in compatible coding agents |
 
-**Video slot:** Add the final walkthrough link here after the voiceover edit is complete (YouTube or a GitHub Release asset).
+## 🎬 Demo video
 
-## Tests
+**Coming next:** final walkthrough with voiceover. Add the published video link here when the edit is complete.
+
+## Quality checks
 
 Latest recorded local validation: **104 passed**.
 
-The suite covers:
-- request parsing and operation-specific check selection;
-- READY / REVIEW REQUIRED / BLOCKED verdict rules;
-- Flagsmith client responses, missing flags, errors, and secret redaction;
-- approval gates, no-write-on-rejection, no automatic retry, and read-back verification;
-- Release Safety Receipt and audit output;
-- CLI behavior and exit codes;
-- judge acceptance scenarios and the simulated web demo's read-only boundary.
+Coverage includes request parsing, operation-specific checks, all three verdicts, Flagsmith errors and secret redaction, approval boundaries, rejection without writes, no automatic retry, read-back verification, receipt generation, CLI exit codes, and the simulated demo's safety boundary.
 
-The web-demo acceptance tests also cover all three verdict scenarios, clarification, invalid input, and the absence of mutation methods.
-
-Run locally:
+Run the tests locally:
 
 ```powershell
 python -m pytest -v
 ```
 
-## Evidence and limitations
+## Evidence & honest limits
 
-- [Release Safety Receipt example](examples/sample_receipt.md)
-- [Filtered-output measurement](examples/filtered_vs_unfiltered.md)
+- [Example Release Safety Receipt](examples/sample_receipt.md)
+- [Filtered-output comparison](examples/filtered_vs_unfiltered.md)
 - [Benchmark methodology](docs/benchmark_methodology.md)
-- [Agent Skill](skills/flagguard-release-safety/SKILL.md)
+- [Release Safety Skill](skills/flagguard-release-safety/SKILL.md)
 
-The reported context reduction is a character-based token estimate, not hosted-model billing tokens. The benchmark uses three scripted, read-only trials and is not statistically conclusive. The browser demo uses fixtures; it does not connect to a live Flagsmith account or execute changes.
+The context reduction is a **character-based token estimate**, not measured hosted-model billing tokens. The benchmark uses three scripted, read-only trials and is not statistically conclusive. The public browser demo uses fixtures; it does not connect to a live Flagsmith account or execute changes.
 
 ---
 
