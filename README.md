@@ -31,7 +31,7 @@ The verdict engine is deterministic Python logic. It does not use an LLM to inve
 - **Track 2 — AI Agents & Feature Flags:** an agent-style workflow for interpreting release requests, selecting relevant checks, and presenting evidence and next steps.
 - **Track 4 — Flagsmith Agent Skills:** a reusable [FlagGuard Release Safety Skill](skills/flagguard-release-safety/SKILL.md) with the CLI workflow, safety rules, and verification steps.
 
-The CLI workflow supports read-only checks by default. Production-impacting actions require explicit opt-in and typed confirmation, followed by read-back verification. The public web demo is a separate simulated fixture experience.
+The real CLI workflow reads a Flagsmith account and supports read-only checks by default. Production-impacting actions require explicit opt-in and typed confirmation, followed by read-back verification. For a safe, reproducible judge walkthrough, see [Real Flagsmith walkthrough](docs/judge_walkthrough.md). The public web demo is a separate simulated fixture experience.
 
 ## Technical overview
 
@@ -43,7 +43,7 @@ The CLI workflow supports read-only checks by default. Production-impacting acti
 
 ## Demo video
 
-**Video slot:** Replace this line with the finished walkthrough link (YouTube or a GitHub Release asset) once the voiceover edit is complete.
+**Video slot:** Add the final walkthrough link here after the voiceover edit is complete (YouTube or a GitHub Release asset).
 
 ## Tests
 
