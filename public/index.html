@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#160f29">
+  <meta name="description" content="FlagGuard is a pixel-art release-safety assistant for Flagsmith. Inspect flags, check environment drift, get a deterministic verdict, and generate a Release Safety Receipt.">
+  <title>FlagGuard — Ship Behind Flags. Release With Confidence.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-deep: #160f29;
+      --sky-mid: #231742;
+      --violet-hill: #382466;
+      --violet-card: #2a1c4d;
+      --violet-border: #120b21;
+      --pink: #f288b0;
+      --coral: #f06b55;
+      --coral-deep: #c74734;
+      --yellow: #f6d95c;
+      --aqua: #6fe3df;
+      --cream: #fcf7ff;
+      --cream-soft: #efe7fa;
+      --ink: #1b1230;
+      --ink-muted: #564a72;
+      --px: "Press Start 2P", ui-monospace, "Cascadia Mono", monospace;
+      --vt: "VT323", ui-monospace, "Cascadia Mono", "Consolas", monospace;
+      --mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body { overflow-x: hidden; }
+    body {
+      margin: 0;
+      background: var(--sky-deep);
+      color: var(--cream);
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Top Pixel Nav */
+    .topnav {
+      background: #120b21;
+      border-bottom: 3px solid #48317a;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--px);
+      font-size: 12px;
+      color: var(--yellow);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-family: var(--px);
+      font-size: 9px;
+      color: var(--cream);
+      text-decoration: none;
+      padding: 6px 8px;
+      border: 2px solid transparent;
+    }
+    .nav-links a:hover { border-color: var(--pink); color: var(--pink); }
+    .nav-links a.nav-cta {
+      background: var(--aqua);
+      color: var(--ink);
+      border: 2px solid var(--violet-border);
+      box-shadow: 3px 3px 0 #090512;
+    }
+    .nav-links a.nav-cta:hover { background: var(--yellow); color: var(--ink); }
+
+    /* Illustrated Pixel-Art Hero World */
+    .hero-world {
+      position: relative;
+      background: linear-gradient(180deg, #160f29 0%, #241745 65%, #382466 100%);
+      padding: 40px 20px 0;
+      overflow: hidden;
+    }
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+    .sandbox-pill {
+      display: inline-block;
+      font-family: var(--px);
+      font-size: 9px;
+      background: var(--yellow);
+      color: var(--ink);
+      border: 3px solid var(--violet-border);
+      padding: 6px 12px;
+      box-shadow: 4px 4px 0 var(--violet-border);
+      margin-bottom: 18px;
+    }
+    .hero-inner h1 {
+      font-family: var(--px);
+      font-size: clamp(20px, 4vw, 38px);
+      line-height: 1.45;
+      margin: 0 auto 16px;
+      max-width: 860px;
+      color: var(--cream);
+      text-shadow: 4px 4px 0 var(--violet-border);
+    }
+    .hero-inner h1 span { color: var(--aqua); }
+    .hero-inner p {
+      font-family: var(--vt);
+      font-size: clamp(21px, 2.5vw, 26px);
+      line-height: 1.25;
+      color: var(--cream-soft);
+      max-width: 700px;
+      margin: 0 auto 24px;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .px-btn {
+      font-family: var(--px);
+      font-size: 10.5px;
+      text-decoration: none;
+      padding: 13px 18px;
+      border: 3px solid var(--violet-border);
+      box-shadow: 4px 4px 0 var(--violet-border);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .px-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--violet-border); }
+    .px-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--violet-border); }
+    .px-btn.coral { background: var(--coral); color: var(--cream); }
+    .px-btn.pink { background: var(--pink); color: var(--ink); }
+
+    /* Full-width Pixel Scenery Canvas */
+    .scenery-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .scenery-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 150px;
+    }
+    .cloud-drift {
+      animation: cloudFloat 16s linear infinite alternate;
+    }
+    .cloud-drift-slow {
+      animation: cloudFloat 22s linear infinite alternate-reverse;
+    }
+    .sparkle {
+      animation: twinkle 2s steps(2, end) infinite;
+    }
+    @keyframes cloudFloat {
+      from { transform: translateX(-8px); }
+      to { transform: translateX(10px); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+
+    /* Pixel-Stepped Divider into World Section */
+    .pixel-ground {
+      height: 18px;
+      background-color: #4a3280;
+      background-image:
+        linear-gradient(90deg, #f288b0 0 25%, #6fe3df 25% 50%, #f6d95c 50% 75%, #f06b55 75% 100%);
+      background-size: 64px 6px;
+      background-repeat: repeat-x;
+      background-position: bottom;
+      border-top: 3px solid var(--violet-border);
+      border-bottom: 3px solid var(--violet-border);
+    }
+
+    /* Content Container */
+    .world-section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 34px 18px 20px;
+    }
+    .sec-head {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .sec-head h2 {
+      font-family: var(--px);
+      font-size: clamp(14px, 2.2vw, 20px);
+      color: var(--yellow);
+      margin: 0 0 8px;
+      text-shadow: 3px 3px 0 var(--violet-border);
+    }
+    .sec-head p {
+      font-family: var(--vt);
+      font-size: 22px;
+      color: var(--cream-soft);
+      margin: 0;
+    }
+
+    /* 3-Step Story Cards */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .story-card {
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--violet-border);
+      box-shadow: 5px 5px 0 var(--violet-border);
+      padding: 16px;
+    }
+    .story-tag {
+      font-family: var(--px);
+      font-size: 9px;
+      display: inline-block;
+      padding: 4px 8px;
+      border: 2px solid var(--violet-border);
+      margin-bottom: 10px;
+    }
+    .tag-pink { background: var(--pink); }
+    .tag-yellow { background: var(--yellow); }
+    .tag-aqua { background: var(--aqua); }
+    .story-card h3 {
+      font-family: var(--px);
+      font-size: 11px;
+      margin: 0 0 8px;
+      line-height: 1.45;
+    }
+    .story-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Release-Check Gate Workspace */
+    .gate-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, .86fr) minmax(0, 1.14fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .gate-panel {
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--violet-border);
+      box-shadow: 6px 6px 0 var(--violet-border);
+      padding: 20px;
+    }
+    .panel-label {
+      font-family: var(--px);
+      font-size: 11px;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-sub {
+      font-family: var(--vt);
+      font-size: 20px;
+      color: var(--ink-muted);
+      margin: 0 0 14px;
+      line-height: 1.15;
+    }
+
+    /* Scenarios */
+    .scenarios {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .scenario {
+      font-family: var(--px);
+      font-size: 8.5px;
+      padding: 10px 6px;
+      background: var(--cream-soft);
+      color: var(--ink);
+      border: 2px solid var(--violet-border);
+      box-shadow: 3px 3px 0 var(--violet-border);
+      cursor: pointer;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .scenario:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--violet-border); }
+    .scenario:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--violet-border); }
+    .scenario[aria-pressed="true"][data-scenario="ready"] { background: var(--aqua); }
+    .scenario[aria-pressed="true"][data-scenario="review"] { background: var(--yellow); }
+    .scenario[aria-pressed="true"][data-scenario="blocked"] { background: var(--coral); color: var(--cream); }
+
+    label {
+      display: block;
+      font-family: var(--px);
+      font-size: 9px;
+      margin: 12px 0 7px;
+      color: var(--ink);
+    }
+    textarea {
+      width: 100%;
+      min-height: 98px;
+      resize: vertical;
+      background: #1b1230;
+      color: var(--cream);
+      border: 3px solid var(--violet-border);
+      padding: 11px 12px;
+      font-family: var(--vt);
+      font-size: 21px;
+      line-height: 1.25;
+    }
+    textarea:focus { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+    .samples { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 16px; }
+    .sample {
+      font-family: var(--vt);
+      font-size: 18px;
+      background: var(--cream-soft);
+      color: var(--ink);
+      border: 2px solid var(--violet-border);
+      padding: 3px 10px;
+      box-shadow: 2px 2px 0 var(--violet-border);
+      cursor: pointer;
+    }
+    .sample:hover { background: var(--pink); }
+
+    .run-btn {
+      width: 100%;
+      font-family: var(--px);
+      font-size: 11px;
+      background: var(--coral);
+      color: var(--cream);
+      border: 3px solid var(--violet-border);
+      padding: 14px 12px;
+      box-shadow: 4px 4px 0 var(--violet-border);
+      cursor: pointer;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .run-btn:hover:not(:disabled) { background: var(--coral-deep); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--violet-border); }
+    .run-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--violet-border); }
+    .run-btn:disabled { opacity: .65; cursor: wait; }
+
+    .scenario:focus-visible, .sample:focus-visible, .run-btn:focus-visible, summary:focus-visible, .px-btn:focus-visible {
+      outline: 3px solid var(--aqua);
+      outline-offset: 2px;
+    }
+    .safe-note {
+      margin: 12px 0 0;
+      font-family: var(--vt);
+      font-size: 18px;
+      color: var(--ink-muted);
+    }
+
+    /* Results Arena */
+    .results-panel { min-height: 360px; }
+    .empty-state {
+      min-height: 290px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      background: var(--cream-soft);
+      border: 2px dashed var(--ink-muted);
+    }
+    .empty-state strong {
+      display: block;
+      font-family: var(--px);
+      font-size: 11px;
+      margin: 12px 0 6px;
+    }
+    .empty-state span {
+      font-family: var(--vt);
+      font-size: 20px;
+      color: var(--ink-muted);
+    }
+
+    .march {
+      display: inline-block;
+      animation: marchStep .6s steps(2, end) infinite;
+    }
+    @keyframes marchStep {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pop-in { animation: popIn 170ms steps(4, end); }
+
+    /* Verdict Banner */
+    .verdict-card {
+      border: 3px solid var(--violet-border);
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: 4px 4px 0 var(--violet-border);
+    }
+    .v-ready { background: var(--aqua); color: var(--ink); }
+    .v-review { background: var(--yellow); color: var(--ink); }
+    .v-blocked { background: var(--coral); color: var(--cream); }
+    .verdict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .verdict-title {
+      font-family: var(--px);
+      font-size: clamp(14px, 2vw, 18px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .verdict-chip {
+      font-family: var(--px);
+      font-size: 8.5px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 2px solid var(--violet-border);
+      padding: 4px 7px;
+    }
+    .verdict-desc {
+      margin: 8px 0 0;
+      font-family: var(--vt);
+      font-size: 21px;
+      line-height: 1.15;
+    }
+    .verdict-meta {
+      margin-top: 6px;
+      font-family: var(--vt);
+      font-size: 17px;
+      opacity: .9;
+    }
+
+    .error-box {
+      border: 3px solid var(--violet-border);
+      background: var(--coral);
+      color: var(--cream);
+      padding: 14px;
+      font-family: var(--vt);
+      font-size: 21px;
+      box-shadow: 4px 4px 0 var(--violet-border);
+    }
+
+    /* Check Cards */
+    .checks { display: grid; gap: 10px; }
+    .check-card {
+      background: #ffffff;
+      border: 2px solid var(--violet-border);
+      padding: 11px 13px;
+      box-shadow: 3px 3px 0 var(--violet-border);
+    }
+    .check-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .check-name {
+      font-family: var(--px);
+      font-size: 9.5px;
+      line-height: 1.4;
+    }
+    .check-badges { display: flex; align-items: center; gap: 6px; }
+    .review-pill {
+      font-family: var(--px);
+      font-size: 8px;
+      background: var(--pink);
+      color: var(--ink);
+      border: 2px solid var(--violet-border);
+      padding: 3px 6px;
+    }
+    .status-badge {
+      font-family: var(--px);
+      font-size: 8.5px;
+      padding: 3px 7px;
+      border: 2px solid var(--violet-border);
+    }
+    .PASS { background: var(--aqua); color: var(--ink); }
+    .WARN, .UNKNOWN, .SKIP { background: var(--yellow); color: var(--ink); }
+    .FAIL { background: var(--coral); color: var(--cream); }
+    .check-card p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .check-card p b { color: var(--ink); }
+
+    /* Expandable Receipt */
+    .details { margin-top: 12px; border-top: 2px dashed var(--ink-muted); padding-top: 10px; }
+    .details summary {
+      cursor: pointer;
+      font-family: var(--px);
+      font-size: 9.5px;
+      color: var(--ink);
+      padding: 4px 0;
+    }
+    .details pre {
+      margin: 8px 0 0;
+      background: #1b1230;
+      color: var(--cream);
+      border: 2px solid var(--violet-border);
+      padding: 12px;
+      font: 12px/1.45 var(--mono);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 270px;
+      overflow: auto;
+    }
+
+    /* Closing Banner */
+    .closing {
+      max-width: 1120px;
+      margin: 26px auto 44px;
+      padding: 0 18px;
+    }
+    .closing-card {
+      background: var(--violet-card);
+      border: 3px solid var(--violet-border);
+      box-shadow: 6px 6px 0 var(--violet-border);
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .closing-card strong {
+      font-family: var(--px);
+      font-size: 11px;
+      color: var(--yellow);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .closing-card span {
+      font-family: var(--vt);
+      font-size: 20px;
+      color: var(--cream-soft);
+    }
+
+    @media (max-width: 860px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .gate-grid { grid-template-columns: 1fr; }
+      .hero-world { padding: 28px 14px 0; }
+      .world-section { padding: 24px 14px 16px; }
+      .results-panel { min-height: 240px; }
+      .empty-state { min-height: 190px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <a class="brand" href="#top">
+      <svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="2" y="0" width="6" height="1" fill="#120b21"/>
+        <rect x="1" y="1" width="8" height="5" fill="#f288b0"/>
+        <rect x="2" y="6" width="6" height="2" fill="#6fe3df"/>
+        <rect x="4" y="8" width="2" height="1" fill="#f6d95c"/>
+        <rect x="3" y="2" width="1" height="2" fill="#120b21"/>
+        <rect x="6" y="2" width="1" height="2" fill="#120b21"/>
+      </svg>
+      FLAGGUARD
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#how-it-works">HOW IT WORKS</a>
+      <a href="#gate">RELEASE GATE</a>
+      <a class="nav-cta" href="https://github.com/sadiyasyed28/FlagGuard" target="_blank" rel="noopener">GITHUB ↗</a>
+    </nav>
+  </header>
+
+  <section id="top" class="hero-world">
+    <div class="hero-inner">
+      <div class="sandbox-pill">SIMULATED SANDBOX · READ-ONLY</div>
+      <h1>SHIP BEHIND FLAGS. <span>RELEASE WITH CONFIDENCE.</span></h1>
+      <p>FlagGuard inspects Flagsmith configuration, runs deterministic release checks, and prepares a safe rollout &amp; rollback plan before you flip the switch.</p>
+      <div class="hero-actions">
+        <a class="px-btn coral" href="#gate">TRY THE RELEASE GATE ▼</a>
+        <a class="px-btn pink" href="https://github.com/sadiyasyed28/FlagGuard" target="_blank" rel="noopener">VIEW SOURCE ↗</a>
+      </div>
+    </div>
+
+    <div class="scenery-wrap" aria-hidden="true">
+      <svg class="scenery-svg" viewBox="0 0 240 54" shape-rendering="crispEdges">
+        <!-- Twinkling Pixel Stars -->
+        <rect class="sparkle" x="14" y="6" width="2" height="2" fill="#f6d95c"/>
+        <rect class="sparkle" x="48" y="11" width="2" height="2" fill="#6fe3df"/>
+        <rect class="sparkle" x="192" y="7" width="2" height="2" fill="#f6d95c"/>
+        <rect class="sparkle" x="224" y="13" width="2" height="2" fill="#f288b0"/>
+
+        <!-- Pixel Clouds -->
+        <g class="cloud-drift">
+          <rect x="24" y="12" width="18" height="4" fill="#4a3280"/>
+          <rect x="28" y="9" width="10" height="3" fill="#6445a6"/>
+        </g>
+        <g class="cloud-drift-slow">
+          <rect x="172" y="11" width="22" height="4" fill="#4a3280"/>
+          <rect x="177" y="8" width="12" height="3" fill="#6445a6"/>
+        </g>
+
+        <!-- Distant Violet Hills -->
+        <rect x="0" y="34" width="60" height="20" fill="#2f1e57"/>
+        <rect x="10" y="29" width="38" height="5" fill="#2f1e57"/>
+        <rect x="168" y="32" width="72" height="22" fill="#2f1e57"/>
+        <rect x="184" y="27" width="42" height="5" fill="#2f1e57"/>
+
+        <!-- Release Path: STAGING -> GATE -> PROD -->
+        <rect x="0" y="45" width="240" height="9" fill="#382466"/>
+        <rect x="16" y="46" width="208" height="4" fill="#52388c"/>
+        <rect x="24" y="47" width="8" height="2" fill="#f6d95c"/>
+        <rect x="44" y="47" width="8" height="2" fill="#f6d95c"/>
+        <rect x="64" y="47" width="8" height="2" fill="#f6d95c"/>
+        <rect x="164" y="47" width="8" height="2" fill="#6fe3df"/>
+        <rect x="184" y="47" width="8" height="2" fill="#6fe3df"/>
+        <rect x="204" y="47" width="8" height="2" fill="#6fe3df"/>
+
+        <!-- Left Staging Signpost -->
+        <rect x="20" y="32" width="3" height="14" fill="#120b21"/>
+        <rect x="12" y="25" width="20" height="8" fill="#f288b0" stroke="#120b21" stroke-width="1"/>
+        <rect x="15" y="28" width="14" height="2" fill="#120b21"/>
+
+        <!-- Central FlagGuard Checkpoint Fortress -->
+        <rect x="92" y="22" width="56" height="24" fill="#4a3280"/>
+        <rect x="90" y="18" width="10" height="28" fill="#6445a6"/>
+        <rect x="140" y="18" width="10" height="28" fill="#6445a6"/>
+        <rect x="90" y="15" width="4" height="3" fill="#f288b0"/>
+        <rect x="96" y="15" width="4" height="3" fill="#f288b0"/>
+        <rect x="140" y="15" width="4" height="3" fill="#f288b0"/>
+        <rect x="146" y="15" width="4" height="3" fill="#f288b0"/>
+        <!-- Gate Arch -->
+        <rect x="111" y="30" width="18" height="16" fill="#160f29"/>
+        <rect x="113" y="28" width="14" height="2" fill="#f6d95c"/>
+        <!-- Shield Guardian Character -->
+        <rect x="116" y="34" width="8" height="8" fill="#f288b0"/>
+        <rect x="117" y="36" width="2" height="2" fill="#120b21"/>
+        <rect x="121" y="36" width="2" height="2" fill="#120b21"/>
+        <rect x="118" y="42" width="4" height="4" fill="#6fe3df"/>
+
+        <!-- Flagsmith Feature Flag on Tower -->
+        <rect x="144" y="4" width="2" height="12" fill="#fcf7ff"/>
+        <rect x="146" y="4" width="10" height="6" fill="#f06b55"/>
+        <rect x="148" y="6" width="5" height="2" fill="#f6d95c"/>
+
+        <!-- Right Prod Beacon -->
+        <rect x="212" y="28" width="10" height="18" fill="#6445a6"/>
+        <rect x="214" y="23" width="6" height="5" fill="#6fe3df"/>
+        <rect x="216" y="24" width="2" height="3" fill="#fcf7ff"/>
+      </svg>
+    </div>
+  </section>
+
+  <div class="pixel-ground" aria-hidden="true"></div>
+
+  <section id="how-it-works" class="world-section">
+    <div class="sec-head">
+      <h2>HOW THE RELEASE GATE WORKS</h2>
+      <p>Every verdict is deterministic. The human always stays in control.</p>
+    </div>
+
+    <div class="steps-grid">
+      <article class="story-card">
+        <span class="story-tag tag-pink">01 · INSPECT</span>
+        <h3>CHECK REAL STATE</h3>
+        <p>Reads target flag existence, enabled state, value, multivariate weights, and experiment status.</p>
+      </article>
+      <article class="story-card">
+        <span class="story-tag tag-yellow">02 · VERIFY</span>
+        <h3>DETERMINISTIC VERDICT</h3>
+        <p>Plain-Python rules classify every run as READY, REVIEW REQUIRED, or BLOCKED with exact evidence.</p>
+      </article>
+      <article class="story-card">
+        <span class="story-tag tag-aqua">03 · RECEIPT</span>
+        <h3>ROLLBACK &amp; AUDIT</h3>
+        <p>Builds a rollout + rollback plan and outputs a redacted Release Safety Receipt JSON.</p>
+      </article>
+    </div>
+
+    <div id="gate" class="sec-head">
+      <h2>INTERACTIVE RELEASE-CHECK SANDBOX</h2>
+      <p>Test READY, REVIEW REQUIRED, and BLOCKED against simulated Flagsmith fixtures.</p>
+    </div>
+
+    <div class="gate-grid">
+      <section class="gate-panel" aria-label="Release request builder">
+        <h3 class="panel-label">1. CHOOSE SCENARIO &amp; REQUEST</h3>
+        <p class="panel-sub">Select a simulated fixture and run a plain-English check.</p>
+
+        <div class="scenarios" role="group" aria-label="Demo scenario">
+          <button class="scenario" data-scenario="ready" aria-pressed="false">[✓] READY</button>
+          <button class="scenario" data-scenario="review" aria-pressed="true">[!] REVIEW</button>
+          <button class="scenario" data-scenario="blocked" aria-pressed="false">[×] BLOCKED</button>
+        </div>
+
+        <label for="request">RELEASE REQUEST</label>
+        <textarea id="request" maxlength="300">Prepare checkout_v2_3 for production</textarea>
+
+        <div class="samples">
+          <button class="sample" data-request="Prepare checkout_v2_3 for production" data-scenario="review">Release check</button>
+          <button class="sample" data-request="Audit checkout_v2_3 in production" data-scenario="review">Audit flag</button>
+          <button class="sample" data-request="Compare development and production for checkout_v2_3" data-scenario="review">Compare envs</button>
+          <button class="sample" data-request="Prepare nonexistent_flag for production" data-scenario="blocked">Missing flag</button>
+        </div>
+
+        <button id="run" class="run-btn">RUN SAFETY CHECK ►</button>
+        <p class="safe-note">Simulated fixture data only · 0 external Flagsmith requests · CLI writes require typed confirmation.</p>
+      </section>
+
+      <section class="gate-panel results-panel" aria-live="polite" aria-label="Verdict and evidence">
+        <h3 class="panel-label">2. VERDICT &amp; SAFETY RECEIPT</h3>
+        <p class="panel-sub">Live deterministic evaluation returned by the FlagGuard backend.</p>
+        <div id="output" class="empty-state">
+          <div>
+            <svg width="36" height="36" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="0" width="5" height="1" fill="#1b1230"/>
+              <rect x="1" y="1" width="7" height="4" fill="#f288b0"/>
+              <rect x="2" y="5" width="5" height="2" fill="#6fe3df"/>
+              <rect x="4" y="7" width="1" height="1" fill="#1b1230"/>
+            </svg>
+            <strong>GATE READY</strong>
+            <span>Click RUN SAFETY CHECK to inspect FlagGuard's verdict and evidence.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <footer class="closing">
+    <div class="closing-card">
+      <div>
+        <strong>FLAGGUARD // TOGGLE WARS (WEMAKEDEVS × FLAGSMITH)</strong>
+        <span>Public web demo runs in simulated, read-only mode. No live Flagsmith writes or credentials.</span>
+      </div>
+      <a class="px-btn pink" href="https://github.com/sadiyasyed28/FlagGuard" target="_blank" rel="noopener">EXPLORE ON GITHUB ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    const output = document.querySelector("#output");
+    const requestBox = document.querySelector("#request");
+    const runButton = document.querySelector("#run");
+    let scenario = "review";
+
+    function setScenario(nextScenario) {
+      scenario = nextScenario;
+      document.querySelectorAll(".scenario").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.scenario === scenario));
+      });
+    }
+
+    document.querySelectorAll(".scenario").forEach((button) => {
+      button.addEventListener("click", () => setScenario(button.dataset.scenario));
+    });
+
+    document.querySelectorAll(".sample").forEach((button) => {
+      button.addEventListener("click", () => {
+        requestBox.value = button.dataset.request;
+        if (button.dataset.scenario) setScenario(button.dataset.scenario);
+      });
+    });
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+
+    function verdictClass(value) {
+      return value === "READY" ? "v-ready" : value === "BLOCKED" ? "v-blocked" : "v-review";
+    }
+
+    function verdictIcon(value) {
+      if (value === "READY") {
+        return '<svg width="20" height="20" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="1" height="1" fill="#1b1230"/><rect x="2" y="5" width="1" height="1" fill="#1b1230"/><rect x="3" y="6" width="1" height="1" fill="#1b1230"/><rect x="4" y="4" width="1" height="2" fill="#1b1230"/><rect x="5" y="2" width="1" height="2" fill="#1b1230"/><rect x="6" y="1" width="1" height="1" fill="#1b1230"/></svg>';
+      }
+      if (value === "BLOCKED") {
+        return '<svg width="20" height="20" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="2" fill="#fcf7ff"/><rect x="5" y="1" width="2" height="2" fill="#fcf7ff"/><rect x="3" y="3" width="2" height="2" fill="#fcf7ff"/><rect x="1" y="5" width="2" height="2" fill="#fcf7ff"/><rect x="5" y="5" width="2" height="2" fill="#fcf7ff"/></svg>';
+      }
+      return '<svg width="20" height="20" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="2" height="4" fill="#1b1230"/><rect x="3" y="6" width="2" height="1" fill="#1b1230"/></svg>';
+    }
+
+    function verdictMeaning(value) {
+      if (value === "READY") {
+        return "All required checks passed. Safe to proceed with explicit human confirmation.";
+      }
+      if (value === "BLOCKED") {
+        return "Critical failure detected. Workflow stopped early to prevent an unsafe release.";
+      }
+      return "Drift, missing experiment data, or conditions require human review before shipping.";
+    }
+
+    function showLoading() {
+      output.className = "empty-state";
+      output.innerHTML =
+        "<div>" +
+        '<svg class="march" width="32" height="32" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<rect x="2" y="0" width="4" height="1" fill="#1b1230"/>' +
+        '<rect x="1" y="1" width="6" height="4" fill="#f288b0"/>' +
+        '<rect x="2" y="5" width="4" height="2" fill="#6fe3df"/>' +
+        '<rect x="3" y="2" width="1" height="2" fill="#1b1230"/>' +
+        '<rect x="5" y="2" width="1" height="2" fill="#1b1230"/>' +
+        "</svg>" +
+        "<strong>CHECKING FIXTURE...</strong>" +
+        "<span>Running deterministic checks and building Release Safety Receipt.</span>" +
+        "</div>";
+    }
+
+    function render(data) {
+      output.className = "pop-in";
+      if (data.needs_clarification) {
+        output.innerHTML =
+          '<div class="verdict-card v-review">' +
+          '<div class="verdict-top"><span class="verdict-title">CLARIFICATION NEEDED</span><span class="verdict-chip">0 CALLS</span></div>' +
+          '<p class="verdict-desc">' + esc(data.clarification_question) + "</p></div>";
+        return;
+      }
+
+      const verdict = data.verdict?.verdict ?? "REVIEW REQUIRED";
+      let html =
+        '<div class="verdict-card ' + verdictClass(verdict) + '">' +
+        '<div class="verdict-top"><span class="verdict-title">' + verdictIcon(verdict) + esc(verdict) + "</span>" +
+        '<span class="verdict-chip">FIXTURE: ' + esc(data.scenario.toUpperCase()) + "</span></div>" +
+        '<p class="verdict-desc">' + esc(verdictMeaning(verdict)) + "</p>" +
+        '<div class="verdict-meta">' + esc(data.project) + " · 0 external Flagsmith calls</div>" +
+        '</div><div class="checks">';
+
+      for (const check of data.checks || []) {
+        const reviewBadge = check.human_review_required
+          ? '<span class="review-pill">REVIEW REQ</span>'
+          : "";
+        html +=
+          '<article class="check-card">' +
+          '<div class="check-top"><span class="check-name">' + esc(check.name) + "</span>" +
+          '<div class="check-badges">' + reviewBadge + '<span class="status-badge ' + esc(check.status) + '">' + esc(check.status) + "</span></div></div>" +
+          "<p>" + esc(check.explanation) + "</p>";
+        if (check.why_it_matters) {
+          html += "<p><b>Why it matters:</b> " + esc(check.why_it_matters) + "</p>";
+        }
+        html += "<p><b>Next:</b> " + esc(check.recommended_action) + "</p></article>";
+      }
+      html += "</div>";
+
+      if (data.proposal) {
+        html +=
+          '<details class="details"><summary>PROPOSED ACTION, ROLLOUT &amp; ROLLBACK PLAN (SIMULATED)</summary><pre>' +
+          esc(JSON.stringify({ proposal: data.proposal, rollout: data.rollout, rollback: data.rollback }, null, 2)) +
+          "</pre></details>";
+      }
+
+      html +=
+        '<details class="details"><summary>RELEASE SAFETY RECEIPT · JSON</summary><pre>' +
+        esc(JSON.stringify(data.receipt, null, 2)) +
+        "</pre></details>";
+
+      output.innerHTML = html;
+    }
+
+    runButton.addEventListener("click", async () => {
+      runButton.disabled = true;
+      runButton.textContent = "CHECKING...";
+      showLoading();
+      try {
+        const response = await fetch("/api/demo/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ request: requestBox.value, scenario }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Request failed");
+        render(data);
+      } catch (error) {
+        output.className = "pop-in";
+        output.innerHTML = '<div class="error-box"><b>DEMO ERROR:</b> ' + esc(error.message) + "</div>";
+      } finally {
+        runButton.disabled = false;
+        runButton.textContent = "RUN SAFETY CHECK ►";
+      }
+    });
+  </script>
+</body>
+</html>

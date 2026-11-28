@@ -11,6 +11,9 @@
 
 **FlagGuard was built for Toggle Wars (WeMakeDevs × Flagsmith)**, with a focus on **Track 02: AI Agents & Feature Flags** and **Track 04: Flagsmith Agent Skills**.
 
+- **Live Demo:** https://flagguard-blzi.onrender.com *(simulated Flagsmith fixtures, read-only, no credentials or live writes)*
+- **Repository:** https://github.com/sadiyasyed28/FlagGuard
+
 ---
 
 ## 🎮 The 30-second version
@@ -34,7 +37,7 @@ FlagGuard gathers the relevant Flagsmith facts, runs its checks, gives you a ver
 <details>
 <summary>Click to explore this README</summary>
 
-- [The problem](#-the-problem-the-release-button-is-too-easy-to-press)
+- [Live demo](#-live-demo)\n- [The problem](#-the-problem-the-release-button-is-too-easy-to-press)
 - [How the workflow works](#-how-the-workflow-works)
 - [Verdict game](#-the-verdict-game)
 - [Safety rules](#-safety-is-the-feature)
@@ -50,7 +53,7 @@ FlagGuard gathers the relevant Flagsmith facts, runs its checks, gives you a ver
 
 ---
 
-## 🚨 The problem: the release button is too easy to press
+## 🌐 Live demo\n\n**[Open FlagGuard](https://flagguard-blzi.onrender.com)**\n\nTry the Ready, Review, and Blocked scenarios in the browser. The public demo uses simulated Flagsmith fixtures: it makes no external Flagsmith requests and cannot change flags. The free Render instance may take around a minute to wake after inactivity.\n\n## 🚨 The problem: the release button is too easy to press
 
 Feature flags are powerful. They let teams switch features on or off without redeploying an application.
 
@@ -276,7 +279,7 @@ Expected story: FlagGuard asks for the exact typed confirmation. Rejecting it me
 
 </details>
 
-📽️ The full recording guide is in [docs/demo_video_script.md](docs/demo_video_script.md), with the repeatable steps in [docs/demo_rehearsal_checklist.md](docs/demo_rehearsal_checklist.md).
+
 
 ---
 
@@ -344,7 +347,7 @@ A few honest limitations:
 - The default `control` value is represented implicitly by Flagsmith.
 - With no experiment events, Flagsmith returns no experiment winner; FlagGuard reports **UNKNOWN** rather than inventing evidence.
 - Token measurements are estimates, not actual LLM usage.
-- This MVP is a controlled CLI workflow, not a hosted web dashboard or autonomous deployment service.
+- The public web demo is a simulated, read-only walkthrough of the deterministic safety engine. It does not connect to a live Flagsmith account or execute changes.
 
 ---
 
